@@ -2,13 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ComponentType } from "react";
+import {
+  ChartIcon,
+  LockIcon,
+  MapPinIcon,
+  PackageIcon,
+  TruckIcon,
+} from "@/components/icons";
 
-const LINKS = [
-  { href: "/customer", label: "Customer", icon: "📦" },
-  { href: "/lockers", label: "Lockers", icon: "📍" },
-  { href: "/kiosk", label: "Kiosk", icon: "🔓" },
-  { href: "/courier", label: "Courier", icon: "🚚" },
-  { href: "/ops", label: "Ops", icon: "📊" },
+type IconComponent = ComponentType<{ className?: string }>;
+
+const LINKS: { href: string; label: string; icon: IconComponent }[] = [
+  { href: "/customer", label: "Customer", icon: PackageIcon },
+  { href: "/lockers", label: "Lockers", icon: MapPinIcon },
+  { href: "/kiosk", label: "Kiosk", icon: LockIcon },
+  { href: "/courier", label: "Courier", icon: TruckIcon },
+  { href: "/ops", label: "Ops", icon: ChartIcon },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -29,10 +39,11 @@ export function DesktopNav() {
           aria-current={isActive(pathname, link.href) ? "page" : undefined}
           className={
             isActive(pathname, link.href)
-              ? "px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-400 text-[#0F1E3D] transition"
-              : "px-3.5 py-2 rounded-xl text-sm font-bold text-slate-200 hover:bg-white/10 transition"
+              ? "px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-400 text-[#0F1E3D] transition inline-flex items-center gap-1.5"
+              : "px-3.5 py-2 rounded-xl text-sm font-bold text-slate-200 hover:bg-white/10 transition inline-flex items-center gap-1.5"
           }
         >
+          {(() => { const Icon = link.icon; return <Icon className="w-4 h-4" />; })()}
           {link.label}
         </Link>
       ))}
@@ -61,9 +72,7 @@ export function MobileBottomNav() {
                   : "text-slate-500 font-semibold"
               }`}
             >
-              <span aria-hidden className="text-lg leading-none">
-                {link.icon}
-              </span>
+              {(() => { const Icon = link.icon; return <Icon className="w-5 h-5" />; })()}
               <span className="text-[10px] leading-none">{link.label}</span>
             </Link>
           );

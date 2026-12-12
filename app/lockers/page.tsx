@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { Suspense, useMemo, useState } from "react";
+import { ClockIcon, PackageIcon, ShieldCheckIcon } from "@/components/icons";
 import { reserveCompartment } from "@/lib/engine";
 import { useStore } from "@/lib/store";
 import type { Order, Size } from "@/lib/types";
@@ -57,7 +58,7 @@ function PassView({ order }: { order: Order }) {
           {isReturn ? "Return drop-off pass" : "Pickup pass"}
         </p>
         <h1 className="mt-1 text-3xl font-extrabold text-[#0F1E3D]">
-          {isReturn ? "Show this at the locker 📦" : "Collect your parcel 📦"}
+          {isReturn ? "Show this at the locker" : "Collect your parcel"}
         </h1>
         <p className="mt-1.5 text-sm text-slate-600">
           {isReturn
@@ -83,12 +84,15 @@ function PassView({ order }: { order: Order }) {
         <div className="flex justify-between px-4 py-3 border-b border-slate-100"><span className="text-slate-500">Item</span><b className="text-slate-900 text-right">{order.item}</b></div>
         <div className="flex justify-between px-4 py-3 border-b border-slate-100"><span className="text-slate-500">Locker</span><b className="text-slate-900 text-right">{order.lockerName}</b></div>
         <div className="flex justify-between px-4 py-3 border-b border-slate-100"><span className="text-slate-500">Compartment</span><b className="text-slate-900">{comp?.code ?? "—"} (Size {order.size})</b></div>
-        <div className="flex justify-between px-4 py-3"><span className="text-slate-500">{isReturn ? "Drop-off hold expires in" : "Collect within"}</span><b className="text-slate-900">⏱ {left}</b></div>
+        <div className="flex justify-between px-4 py-3"><span className="text-slate-500">{isReturn ? "Drop-off hold expires in" : "Collect within"}</span><b className="flex items-center gap-1 text-slate-900"><ClockIcon className="w-4 h-4" /> {left}</b></div>
       </div>
 
-      <p className="rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-2.5 text-[11px] leading-snug text-indigo-900">
-        🔒 <b>Security:</b> this is *your* code only — the courier has a different, separate code.
-        It works once, then expires. Don&apos;t share it.
+      <p className="flex items-start gap-1.5 rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 min-h-[44px] py-2.5 text-[11px] leading-snug text-indigo-900">
+        <ShieldCheckIcon className="w-4 h-4 shrink-0 mt-px" />
+        <span>
+          <b>Security:</b> this is your code only — the courier has a different, separate code.
+          It works once, then expires. Don&apos;t share it.
+        </span>
       </p>
 
       <div className="flex gap-2.5">
@@ -147,14 +151,16 @@ function LockerPicker() {
   if (!order) {
     return (
       <section className="max-w-xl mx-auto rounded-2xl bg-white border border-dashed border-slate-300 p-8 text-center shadow-sm">
-        <p className="text-3xl">📦</p>
+        <div className="flex justify-center">
+          <PackageIcon className="w-10 h-10 text-slate-400" />
+        </div>
         <h1 className="mt-2 text-xl font-extrabold text-[#0F1E3D]">No order selected</h1>
         <p className="mt-1 text-sm text-slate-500">
           Pick a parcel or return from your orders first, then choose its locker here.
         </p>
         <Link
           href="/customer"
-          className="mt-4 inline-flex px-4 py-2.5 rounded-xl bg-[#0F1E3D] text-white text-sm font-bold"
+          className="mt-4 inline-flex px-4 min-h-[44px] py-2.5 rounded-xl bg-[#0F1E3D] text-white text-sm font-bold"
         >
           Go to my orders →
         </Link>
@@ -185,13 +191,13 @@ function LockerPicker() {
   };
 
   return (
-    <section className="space-y-4">
+    <section className="mx-auto w-full max-w-3xl space-y-4">
       <div>
         <p className="text-xs font-extrabold uppercase tracking-wider text-amber-600">
           {isReturn ? "Return rescue · Choose your drop locker" : "Deliver to locker"}
         </p>
         <h1 className="mt-1 text-3xl font-extrabold text-[#0F1E3D]">
-          {isReturn ? "Drop it tonight, no waiting 🏃" : "Pick your locker 📍"}
+          {isReturn ? "Drop it tonight, no waiting" : "Pick your locker near you"}
         </h1>
         <p className="mt-1.5 text-sm text-slate-600">
           {order.marketplace} · {order.item} · ₹{order.price.toLocaleString("en-IN")} ·{" "}
@@ -231,7 +237,7 @@ function LockerPicker() {
                   key={s}
                   type="button"
                   onClick={() => { setSelectedSize(s); setSizeTouched(true); setError(null); }}
-                  className={`py-2.5 rounded-xl border text-sm font-extrabold transition active:scale-[0.97] ${
+                  className={`min-h-[44px] py-2.5 rounded-xl border text-sm font-extrabold transition active:scale-[0.97] ${
                     effectiveSize === s
                       ? "bg-[#0F1E3D] text-white border-[#0F1E3D]"
                       : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
@@ -249,7 +255,7 @@ function LockerPicker() {
           {/* Schematic map */}
           <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 shadow-sm">
             <div className="flex items-center justify-between px-3.5 py-2 bg-slate-800 text-[10px] font-bold uppercase tracking-wider text-slate-300">
-              <span>🗺 Bhubaneswar commute schematic</span>
+              <span>Bhubaneswar commute schematic</span>
               <span className="text-slate-400 normal-case tracking-normal">Tap a pin</span>
             </div>
             <svg viewBox="0 0 640 210" className="w-full block select-none" role="img" aria-label="Schematic map of Bounzo lockers">

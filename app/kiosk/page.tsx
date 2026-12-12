@@ -7,7 +7,7 @@ export default function KioskPage() {
   const { state, hydrated } = useStore();
 
   return (
-    <section>
+    <section className="mx-auto w-full max-w-5xl">
       <h1 className="text-3xl font-extrabold text-[#0F1E3D]">Kiosk</h1>
       <p className="mt-2 text-slate-600">
         Choose a locker terminal to simulate its touchscreen kiosk.

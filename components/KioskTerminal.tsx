@@ -9,6 +9,7 @@ import {
   depositReturn,
   openByCode,
 } from "@/lib/engine";
+import { CameraIcon, CheckIcon, LockIcon, UnlockIcon } from "@/components/icons";
 import { useStore } from "@/lib/store";
 import type { ParcelProof } from "@/lib/types";
 
@@ -206,7 +207,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
 
   if (!locker) {
     return (
-      <section className="rounded-2xl bg-white border border-rose-200 p-6 shadow-sm">
+      <section className="mx-auto w-full max-w-2xl rounded-2xl bg-white border border-rose-200 p-6 shadow-sm">
         <h1 className="text-xl font-extrabold text-rose-700">Unknown locker terminal</h1>
         <p className="mt-1 text-sm text-slate-600">“{lockerId}” doesn&apos;t match any Bounzo locker in this demo.</p>
         <Link href="/kiosk" className="mt-4 inline-flex px-4 py-2.5 rounded-xl bg-[#0F1E3D] text-white text-sm font-bold">← Choose a locker terminal</Link>
@@ -224,7 +225,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
           : "Inspect photo proof, QC-check, collect & shut the door";
 
   return (
-    <section className="space-y-4">
+    <section className="mx-auto w-full max-w-2xl space-y-4">
       <div className="rounded-2xl bg-[#0F1E3D] text-white px-4 py-3.5 flex items-center justify-between gap-3 shadow-sm">
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
@@ -237,8 +238,9 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
       </div>
 
       {lastMessage && (
-        <p role="status" className="rounded-xl bg-emerald-50 border border-emerald-300 px-4 py-3 text-sm font-semibold text-emerald-900">
-          ✓ {lastMessage}
+        <p role="status" className="flex items-start gap-1.5 rounded-xl bg-emerald-50 border border-emerald-300 px-4 py-3 text-sm font-semibold text-emerald-900">
+          <CheckIcon className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>{lastMessage}</span>
         </p>
       )}
 
@@ -297,8 +299,9 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
       {session ? (
         <div className="rounded-2xl bg-emerald-50 border-2 border-emerald-500 p-4 space-y-3 shadow-sm">
           <div>
-            <p className="font-extrabold text-emerald-950">
-              🔓 Compartment {sessionComp?.code ?? session.compartmentId} unlocked!
+            <p className="flex items-center gap-1.5 font-extrabold text-emerald-950">
+              <UnlockIcon className="w-4 h-4 shrink-0" />
+              <span>Compartment {sessionComp?.code ?? session.compartmentId} unlocked!</span>
             </p>
             <p className="text-xs text-emerald-800 mt-0.5">
               {sessionOrder ? `${sessionOrder.marketplace} • ${sessionOrder.item}` : ""} — {roleTitle}
@@ -313,7 +316,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
                   <ProofThumb proof={session.photoProof} />
                 ) : (
                   <button type="button" onClick={capturePhoto} className="w-full py-2.5 px-3 rounded-xl bg-slate-900 text-white text-xs font-bold active:scale-[0.99] transition">
-                    📸 Snap sealed parcel + tag photo
+                    <CameraIcon className="w-4 h-4 text-emerald-300 shrink-0" /> Snap sealed parcel + tag photo
                   </button>
                 )}
               </div>
@@ -368,7 +371,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
           {error && <p role="alert" className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">{error}</p>}
 
           <button type="button" onClick={handleCloseDoor} className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition active:scale-[0.99]">
-            🔒 {session.role === "CUSTOMER_PICKUP" ? "Collect parcel & close door" : "Close door (sensor confirms)"}
+            <LockIcon className="w-4 h-4 shrink-0" /> {session.role === "CUSTOMER_PICKUP" ? "Collect parcel & close door" : "Close door (sensor confirms)"}
           </button>
         </div>
       ) : (

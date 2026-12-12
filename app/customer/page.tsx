@@ -1,6 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import {
+  AlertTriangleIcon,
+  CheckIcon,
+  ClockIcon,
+  MapPinIcon,
+  PackageIcon,
+} from "@/components/icons";
 import StatusTimeline from "@/components/StatusTimeline";
 import { useStore } from "@/lib/store";
 import type { Order, OrderStatus } from "@/lib/types";
@@ -61,7 +68,7 @@ const SHORT_STATUS: Record<OrderStatus, string> = {
   AWAITING_PICKUP: "Awaiting pickup",
   RETURN_RESCUE_NEEDED: "Rescue needed",
   RETURN_DROP_RESERVED: "Drop hold active",
-  RETURN_DEPOSITED: "Deposited ✓",
+  RETURN_DEPOSITED: "Deposited",
   RETURN_PICKUP_DISPATCHED: "Courier en route",
   REFUND_INITIATED: "Refund initiated",
 };
@@ -113,7 +120,10 @@ function OrderCard({ order }: { order: Order }) {
       </div>
 
       <div className="flex items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-100 rounded-xl px-3 py-2">
-        <span className="text-slate-700 font-medium truncate">📍 {lockerLabel}</span>
+        <span className="flex items-center gap-1.5 text-slate-700 font-medium min-w-0">
+          <MapPinIcon className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <span className="truncate">{lockerLabel}</span>
+        </span>
         <span className="shrink-0 font-mono font-bold text-[11px] text-slate-600">
           {order.compartmentId ? "Door assigned" : `Fits size ${order.size}`}
         </span>
@@ -122,16 +132,18 @@ function OrderCard({ order }: { order: Order }) {
       <p className="text-xs text-slate-600 leading-snug">{meta.human}</p>
 
       {order.refundStatus && (
-        <p className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-900">
-          ✓ {order.refundStatus}
+        <p className="flex items-start gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-900">
+          <CheckIcon className="w-4 h-4 shrink-0 mt-px" />
+          <span>{order.refundStatus}</span>
         </p>
       )}
 
       {/* FAILED-PICKUP RESCUE BANNER */}
       {needsRescue && (
         <div className="rounded-xl bg-amber-50 border-2 border-amber-300 px-3.5 py-3">
-          <p className="text-[13px] font-extrabold text-amber-900">
-            🚨 Doorstep pickup failed {order.failedAttempts}× — money stuck at home?
+          <p className="flex items-start gap-1.5 text-[13px] font-extrabold text-amber-900">
+            <AlertTriangleIcon className="w-4 h-4 mt-0.5 shrink-0" />
+            <span>Doorstep pickup failed {order.failedAttempts}× — money stuck at home?</span>
           </p>
           <p className="mt-1 text-xs text-amber-800 leading-snug">
             Don&apos;t wait for attempt 3. Drop this return at a Bounzo locker tonight —
@@ -139,7 +151,7 @@ function OrderCard({ order }: { order: Order }) {
           </p>
           <Link
             href={`/lockers?orderId=${order.id}&type=return`}
-            className="mt-2.5 flex w-full items-center justify-center py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition active:scale-[0.99]"
+            className="mt-2.5 flex w-full items-center justify-center min-h-[44px] py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition active:scale-[0.99]"
           >
             Switch to locker drop-off →
           </Link>
@@ -147,14 +159,16 @@ function OrderCard({ order }: { order: Order }) {
       )}
 
       {left && !needsRescue && (
-        <p className="text-[11px] font-bold text-slate-500">⏱ {left}</p>
+        <p className="flex items-center gap-1 text-[11px] font-bold text-slate-500">
+          <ClockIcon className="w-3.5 h-3.5" /> {left}
+        </p>
       )}
 
       {/* Actions */}
       {order.flow === "DELIVERY" && order.status === "RESERVED_AT_CHECKOUT" && (
         <Link
           href={`/lockers?orderId=${order.id}&type=delivery`}
-          className="flex w-full items-center justify-center py-2.5 rounded-xl bg-[#0F1E3D] hover:bg-slate-800 text-white text-xs font-extrabold transition active:scale-[0.99]"
+          className="flex w-full items-center justify-center min-h-[44px] py-2.5 rounded-xl bg-[#0F1E3D] hover:bg-slate-800 text-white text-xs font-extrabold transition active:scale-[0.99]"
         >
           Deliver to Bounzo Locker →
         </Link>
@@ -163,7 +177,7 @@ function OrderCard({ order }: { order: Order }) {
       {order.flow === "DELIVERY" && order.status === "READY_FOR_PICKUP" && (
         <Link
           href={`/lockers?orderId=${order.id}&type=delivery&pass=1`}
-          className="flex w-full items-center justify-center py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition active:scale-[0.99]"
+          className="flex w-full items-center justify-center min-h-[44px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition active:scale-[0.99]"
         >
           Show pickup QR &amp; PIN →
         </Link>
@@ -178,7 +192,7 @@ function OrderCard({ order }: { order: Order }) {
       {order.flow === "RETURN" && order.status === "AWAITING_PICKUP" && (
         <Link
           href={`/lockers?orderId=${order.id}&type=return`}
-          className="flex w-full items-center justify-center py-2.5 rounded-xl bg-[#0F1E3D] hover:bg-slate-800 text-white text-xs font-extrabold transition active:scale-[0.99]"
+          className="flex w-full items-center justify-center min-h-[44px] py-2.5 rounded-xl bg-[#0F1E3D] hover:bg-slate-800 text-white text-xs font-extrabold transition active:scale-[0.99]"
         >
           Return via locker instead →
         </Link>
@@ -187,7 +201,7 @@ function OrderCard({ order }: { order: Order }) {
       {order.flow === "RETURN" && order.status === "RETURN_DROP_RESERVED" && (
         <Link
           href={`/lockers?orderId=${order.id}&type=return&pass=1`}
-          className="flex w-full items-center justify-center py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition active:scale-[0.99]"
+          className="flex w-full items-center justify-center min-h-[44px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition active:scale-[0.99]"
         >
           Show drop-off QR &amp; PIN →
         </Link>
@@ -204,10 +218,10 @@ export default function CustomerPage() {
   const { state, hydrated } = useStore();
 
   return (
-    <section className="space-y-4">
+    <section className="mx-auto w-full max-w-2xl space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold text-[#0F1E3D]">Welcome back 👋</h1>
+          <h1 className="text-3xl font-extrabold text-[#0F1E3D]">Welcome back</h1>
           <p className="mt-1.5 text-sm text-slate-600">
             Your locker deliveries &amp; returns — collect or drop anytime, 24/7.
           </p>
@@ -223,7 +237,9 @@ export default function CustomerPage() {
         </div>
       ) : state.orders.length === 0 ? (
         <div className="rounded-2xl bg-white border border-dashed border-slate-300 p-8 text-center shadow-sm">
-          <p className="text-3xl">📦</p>
+          <div className="flex justify-center">
+            <PackageIcon className="w-10 h-10 text-slate-400" />
+          </div>
           <p className="mt-2 font-bold text-slate-800">No orders yet</p>
           <p className="mt-1 text-sm text-slate-500">
             When you choose Bounzo at checkout, your parcel will appear here.
