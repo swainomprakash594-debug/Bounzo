@@ -116,7 +116,7 @@ Open **http://localhost:3000** → redirects to `/customer`. Try `/ops` → **Re
 
 [![Watch the Bounzo demo on YouTube](https://img.youtube.com/vi/6Vyj_h5qWsg/maxresdefault.jpg)](https://www.youtube.com/watch?v=6Vyj_h5qWsg)
 
-**▶ [Bounzo — 24/7 Smart Lockers (75s demo film)](https://www.youtube.com/watch?v=6Vyj_h5qWsg)**
+**▶ [Bounzo — 24/7 Smart Lockers](https://www.youtube.com/watch?v=6Vyj_h5qWsg)**
 
 Narrated walkthrough covering both flows end-to-end: checkout → locker on the real map → reserve → QR pass → kiosk deposit/pickup → return rescue → courier QC → refund initiated → audit proof.
 
