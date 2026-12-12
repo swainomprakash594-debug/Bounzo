@@ -30,7 +30,7 @@ function useLockerOrder() {
     () => state.orders.find((o) => o.id === orderId) ?? null,
     [state.orders, orderId],
   );
-  return { state, hydrated, setState, order, passParam };
+  return { state, hydrated, setState, order, passParam, orderId };
 }
 
 function hoursLeft(expiresAt: string | null): string {
@@ -113,13 +113,251 @@ function PassView({ order }: { order: Order }) {
   );
 }
 
+const ZONE_BY_LOCKER: Record<string, string> = {
+  "LOC-INFOCITY": "Patia",
+  "LOC-KIIT": "Patia",
+  "LOC-HOSTEL": "Patia",
+  "LOC-ESPLANADE": "Rasulgarh",
+  "LOC-RAILWAY": "Station Area",
+  "LOC-APARTMENT": "Saheed Nagar",
+};
+
+function zoneOf(lockerId: string): string {
+  return ZONE_BY_LOCKER[lockerId] ?? "Bhubaneswar";
+}
+
+function lockerMatches(locker: { id: string; name: string; area: string; kind: string }, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const hay = `${locker.name} ${locker.area} ${locker.kind} ${zoneOf(locker.id)}`.toLowerCase();
+  return q.split(/\s+/).every((tok) => hay.includes(tok));
+}
+
+const PIN_POSITIONS_BY_ID: Record<string, [number, number]> = {
+  "LOC-INFOCITY": [150, 92],
+  "LOC-KIIT": [330, 66],
+  "LOC-HOSTEL": [168, 232],
+  "LOC-ESPLANADE": [508, 210],
+  "LOC-RAILWAY": [452, 282],
+  "LOC-APARTMENT": [318, 272],
+};
+
+function LockerMap({
+  lockers,
+  compartments,
+  selectedId,
+  onSelect,
+  size,
+  matchedIds,
+}: {
+  lockers: { id: string; name: string }[];
+  compartments: { lockerId: string; status: string; size: Size }[];
+  selectedId: string;
+  onSelect: (id: string) => void;
+  size: Size;
+  matchedIds: Set<string> | null;
+}) {
+  const freeFitting = (lockerId: string) =>
+    compartments.filter(
+      (c) => c.lockerId === lockerId && c.status === "free" && SIZE_RANK[c.size] >= SIZE_RANK[size],
+    ).length;
+
+  return (
+    <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
+      <div className="flex items-center justify-between px-3.5 py-2 bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+        <span>Bhubaneswar locker map (schematic)</span>
+        <span className="text-slate-400 normal-case tracking-normal">Tap a pin</span>
+      </div>
+      <svg viewBox="0 0 640 320" className="w-full block select-none" role="img" aria-label="Schematic map of Bounzo locker locations in Bhubaneswar">
+        <rect width="640" height="320" fill="#EFF6FF" />
+        <rect x="24" y="24" width="220" height="120" rx="14" fill="#FFFFFF" fillOpacity="0.65" stroke="#BFDBFE" />
+        <text x="40" y="44" fill="#1D4ED8" fontSize="12" fontWeight="700">PATIA · IT + HOSTELS</text>
+        <rect x="392" y="150" width="220" height="96" rx="14" fill="#FFFFFF" fillOpacity="0.65" stroke="#FDE68A" />
+        <text x="408" y="170" fill="#B45309" fontSize="12" fontWeight="700">RASULGARH</text>
+        <rect x="238" y="228" width="180" height="76" rx="14" fill="#FFFFFF" fillOpacity="0.65" stroke="#A7F3D0" />
+        <text x="254" y="248" fill="#047857" fontSize="12" fontWeight="700">SAHEED NAGAR</text>
+        <path d="M16 158 L624 158" stroke="#FFFFFF" strokeWidth="14" strokeLinecap="round" />
+        <path d="M16 158 L624 158" stroke="#CBD5E1" strokeWidth="1.5" strokeDasharray="8 6" />
+        <path d="M300 12 L300 308" stroke="#FFFFFF" strokeWidth="12" strokeLinecap="round" />
+        <path d="M300 12 L300 308" stroke="#CBD5E1" strokeWidth="1.5" strokeDasharray="8 6" />
+        <path d="M24 52 Q 320 30 616 76" fill="none" stroke="#6366F1" strokeWidth="3" strokeDasharray="6 5" />
+        <text x="320" y="38" textAnchor="middle" fill="#4F46E5" fontSize="11" fontWeight="700">METRO LINE</text>
+        {lockers.map((locker) => {
+          const [x, y] = PIN_POSITIONS_BY_ID[locker.id] ?? [320, 160];
+          const fits = freeFitting(locker.id);
+          const selected = locker.id === selectedId;
+          const dimmed = matchedIds !== null && !matchedIds.has(locker.id);
+          return (
+            <g key={locker.id} onClick={() => onSelect(locker.id)} className="cursor-pointer" opacity={dimmed ? 0.3 : 1}>
+              {selected && <circle cx={x} cy={y} r="24" fill="#10B981" fillOpacity="0.22" />}
+              <circle cx={x} cy={y} r={selected ? 17 : 14} fill={selected ? "#059669" : fits > 0 ? "#0F1E3D" : "#94A3B8"} stroke="#FFFFFF" strokeWidth="3" />
+              <text x={x} y={y + 4} textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="800">{fits}</text>
+              <text x={x} y={y + 36} textAnchor="middle" fill={selected ? "#047857" : "#334155"} fontSize="11" fontWeight="700">
+                {fits} {size} free
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+function LockerSearch({
+  query,
+  onQueryChange,
+  lockers,
+  compartments,
+  size,
+}: {
+  query: string;
+  onQueryChange: (q: string) => void;
+  lockers: { id: string; area: string }[];
+  compartments: { lockerId: string; status: string; size: Size }[];
+  size: Size;
+}) {
+  const zones = useMemo(() => {
+    const map = new Map<string, { count: number; free: number }>();
+    for (const l of lockers) {
+      const zone = zoneOf(l.id);
+      const cur = map.get(zone) ?? { count: 0, free: 0 };
+      cur.count += 1;
+      cur.free += compartments.filter(
+        (c) => c.lockerId === l.id && c.status === "free" && SIZE_RANK[c.size] >= SIZE_RANK[size],
+      ).length;
+      map.set(zone, cur);
+    }
+    return [...map.entries()];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lockers, compartments, size]);
+
+  return (
+    <div className="space-y-2.5">
+      <div className="relative">
+        <input
+          value={query}
+          onChange={(e) => onQueryChange(e.target.value)}
+          type="search"
+          placeholder="Search your area — Patia, Infocity, Station, Saheed Nagar…"
+          aria-label="Search locker locations by area"
+          className="w-full min-h-[48px] rounded-xl border-2 border-slate-200 bg-white px-4 py-3 pr-10 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => onQueryChange("")}
+            aria-label="Clear search"
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-black"
+          >
+            ×
+          </button>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {zones.map(([zone, info]) => (
+          <button
+            key={zone}
+            type="button"
+            onClick={() => onQueryChange(query === zone ? "" : zone)}
+            className={`min-h-[36px] px-3 rounded-full border text-[11px] font-extrabold transition active:scale-[0.97] ${
+              query === zone
+                ? "bg-[#0F1E3D] text-white border-[#0F1E3D]"
+                : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
+            }`}
+          >
+            {zone} · {info.count} locker{info.count === 1 ? "" : "s"} · {info.free} {size} free
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ExplorerView() {
+  const { state } = useStore();
+  const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState(state.lockers[0]?.id ?? "");
+  const size: Size = "M";
+
+  const matched = useMemo(
+    () => state.lockers.filter((l) => lockerMatches(l, query)),
+    [state.lockers, query],
+  );
+  const matchedIds = query.trim() ? new Set(matched.map((l) => l.id)) : null;
+  const freeBySize = (lockerId: string, s: Size) =>
+    state.compartments.filter((c) => c.lockerId === lockerId && c.status === "free" && c.size === s).length;
+
+  return (
+    <section className="mx-auto w-full max-w-3xl space-y-4">
+      <div>
+        <p className="text-xs font-extrabold uppercase tracking-wider text-amber-600">
+          Find a Bounzo locker
+        </p>
+        <h1 className="mt-1 text-3xl font-extrabold text-[#0F1E3D]">Lockers near you</h1>
+        <p className="mt-1.5 text-sm text-slate-600">
+          {query.trim()
+            ? `${matched.length} locker${matched.length === 1 ? "" : "s"} match “${query.trim()}”`
+            : `${state.lockers.length} lockers across Bhubaneswar — search your area to see what is near you.`}
+        </p>
+      </div>
+
+      <LockerSearch query={query} onQueryChange={setQuery} lockers={state.lockers} compartments={state.compartments} size={size} />
+      <LockerMap lockers={state.lockers} compartments={state.compartments} selectedId={selectedId} onSelect={setSelectedId} size={size} matchedIds={matchedIds} />
+
+      {matched.length === 0 ? (
+        <div className="rounded-2xl bg-white border border-dashed border-slate-300 p-6 text-center shadow-sm">
+          <p className="font-bold text-slate-800">No lockers match “{query.trim()}” yet</p>
+          <p className="mt-1 text-sm text-slate-500">Try Patia, Infocity, Station or Saheed Nagar — or clear the search to see all lockers.</p>
+          <button type="button" onClick={() => setQuery("")} className="mt-3 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0F1E3D] text-white text-sm font-bold">
+            Show all lockers
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {matched.map((locker) => (
+            <button
+              key={locker.id}
+              type="button"
+              onClick={() => setSelectedId(locker.id)}
+              className={`w-full text-left rounded-2xl border-2 p-4 bg-white transition active:scale-[0.99] ${
+                locker.id === selectedId ? "border-[#0F1E3D] shadow-sm" : "border-slate-200 hover:border-slate-300"
+              }`}
+            >
+              <span className="flex items-start justify-between gap-3">
+                <span className="min-w-0">
+                  <span className="block font-extrabold text-slate-900">{locker.name}</span>
+                  <span className="block mt-0.5 text-xs text-slate-500">{locker.area} · {zoneOf(locker.id)} · {locker.walkTime}</span>
+                  <span className="block mt-0.5 text-xs text-slate-500">{locker.hours}</span>
+                </span>
+                <span className={`shrink-0 px-2 py-1 rounded-full text-[10px] font-extrabold ${locker.id === selectedId ? "bg-[#0F1E3D] text-white" : "bg-slate-100 text-slate-600"}`}>
+                  {locker.id === selectedId ? "SELECTED" : "VIEW"}
+                </span>
+              </span>
+              <span className="mt-2 block text-xs font-bold text-emerald-700">
+                Free now — S {freeBySize(locker.id, "S")} · M {freeBySize(locker.id, "M")} · L {freeBySize(locker.id, "L")} · XL {freeBySize(locker.id, "XL")}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <p className="rounded-xl bg-indigo-50 border border-indigo-200 px-4 py-3 text-xs leading-snug text-indigo-900">
+        To deliver or return with a locker, pick the order first —{" "}
+        <Link href="/customer" className="font-extrabold underline">go to My Orders</Link>, tap
+        “Deliver to locker” or the rescue banner, then choose your locker there.
+      </p>
+    </section>
+  );
+}
+
 function LockerPicker() {
-  const { state, hydrated, setState, order, passParam } = useLockerOrder();
+  const { state, hydrated, setState, order, passParam, orderId: orderIdParam } = useLockerOrder();
   const [selectedLockerId, setSelectedLockerId] = useState<string>("");
   const [selectedSize, setSelectedSize] = useState<Size>("M");
   const [sizeTouched, setSizeTouched] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [justReserved, setJustReserved] = useState(false);
+  const [query, setQuery] = useState("");
 
   // Effective selections (fall back to the order's own locker/size until the user changes them)
   const effectiveLockerId = selectedLockerId || order?.lockerId || state.lockers[0]?.id || "";
@@ -129,6 +367,15 @@ function LockerPicker() {
     state.compartments.filter(
       (c) => c.lockerId === lockerId && c.status === "free" && SIZE_RANK[c.size] >= SIZE_RANK[size],
     ).length;
+
+  const filteredLockers = useMemo(
+    () => state.lockers.filter((l) => lockerMatches(l, query)),
+    [state.lockers, query],
+  );
+  const matchedIds = useMemo(
+    () => (query.trim() ? new Set(filteredLockers.map((l) => l.id)) : null),
+    [filteredLockers, query],
+  );
 
   const suggestedLocker = useMemo(() => {
     if (!order) return null;
@@ -149,14 +396,15 @@ function LockerPicker() {
   }
 
   if (!order) {
+    if (!orderIdParam) return <ExplorerView />;
     return (
       <section className="max-w-xl mx-auto rounded-2xl bg-white border border-dashed border-slate-300 p-8 text-center shadow-sm">
         <div className="flex justify-center">
           <PackageIcon className="w-10 h-10 text-slate-400" />
         </div>
-        <h1 className="mt-2 text-xl font-extrabold text-[#0F1E3D]">No order selected</h1>
+        <h1 className="mt-2 text-xl font-extrabold text-[#0F1E3D]">Order not found</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Pick a parcel or return from your orders first, then choose its locker here.
+          This order link is invalid or the demo was reset. Pick a parcel or return from your orders instead.
         </p>
         <Link
           href="/customer"
@@ -252,40 +500,23 @@ function LockerPicker() {
             </div>
           </div>
 
+          <LockerSearch query={query} onQueryChange={setQuery} lockers={state.lockers} compartments={state.compartments} size={effectiveSize} />
+
           {/* Schematic map */}
-          <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 shadow-sm">
-            <div className="flex items-center justify-between px-3.5 py-2 bg-slate-800 text-[10px] font-bold uppercase tracking-wider text-slate-300">
-              <span>Bhubaneswar commute schematic</span>
-              <span className="text-slate-400 normal-case tracking-normal">Tap a pin</span>
-            </div>
-            <svg viewBox="0 0 640 210" className="w-full block select-none" role="img" aria-label="Schematic map of Bounzo lockers">
-              <rect width="640" height="210" fill="#0f172a" />
-              <path d="M16 104 L624 104" stroke="#334155" strokeWidth="10" strokeLinecap="round" />
-              <path d="M16 104 L624 104" stroke="#64748b" strokeWidth="1.5" strokeDasharray="8 6" />
-              <path d="M300 12 L300 198" stroke="#334155" strokeWidth="8" strokeLinecap="round" />
-              <path d="M24 40 Q320 26 616 54" fill="none" stroke="#6366f1" strokeWidth="2.5" strokeDasharray="5 4" />
-              <text x="320" y="24" textAnchor="middle" fill="#818cf8" fontSize="11" fontWeight="700">METRO LINE</text>
-              {state.lockers.map((locker, i) => {
-                const [x, y] = PIN_POSITIONS[i] ?? [320, 100];
-                const fits = freeFitting(locker.id, effectiveSize);
-                const selected = locker.id === effectiveLockerId;
-                return (
-                  <g key={locker.id} onClick={() => { setSelectedLockerId(locker.id); setError(null); }} className="cursor-pointer">
-                    {selected && <circle cx={x} cy={y} r="22" fill="#10b981" fillOpacity="0.25" />}
-                    <circle cx={x} cy={y} r={selected ? 15 : 12} fill={selected ? "#10b981" : fits > 0 ? "#334155" : "#1e293b"} stroke={selected ? "#ecfdf5" : "#94a3b8"} strokeWidth="2.5" />
-                    <text x={x} y={y + 4} textAnchor="middle" fill="#fff" fontSize="11" fontWeight="800">{fits}</text>
-                    <text x={x} y={y + 34} textAnchor="middle" fill={selected ? "#6ee7b7" : "#94a3b8"} fontSize="10" fontWeight="700">
-                      {fits} {effectiveSize} free
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-          </div>
+          <LockerMap lockers={state.lockers} compartments={state.compartments} selectedId={effectiveLockerId} onSelect={(id) => { setSelectedLockerId(id); setError(null); }} size={effectiveSize} matchedIds={matchedIds} />
 
           {/* Locker cards */}
           <div className="space-y-2.5">
-            {state.lockers.map((locker) => {
+            {filteredLockers.length === 0 && (
+              <div className="rounded-2xl bg-white border border-dashed border-slate-300 p-5 text-center shadow-sm">
+                <p className="font-bold text-slate-800">No lockers match “{query.trim()}”</p>
+                <p className="mt-1 text-sm text-slate-500">Try Patia, Infocity, Station or Saheed Nagar.</p>
+                <button type="button" onClick={() => setQuery("")} className="mt-3 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0F1E3D] text-white text-sm font-bold">
+                  Show all lockers
+                </button>
+              </div>
+            )}
+            {filteredLockers.map((locker) => {
               const fits = freeFitting(locker.id, effectiveSize);
               const selected = locker.id === effectiveLockerId;
               return (
