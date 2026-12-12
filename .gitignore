@@ -42,3 +42,5 @@ next-env.d.ts
 
 # video renders + composition caches (videos are uploaded to Devfolio, not git)
 /brag-output/
+
+.vercel
