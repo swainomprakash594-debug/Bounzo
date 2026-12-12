@@ -1,16 +1,37 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import {
   AlertTriangleIcon,
   CheckIcon,
   ClockIcon,
   MapPinIcon,
   PackageIcon,
+  PlusIcon,
+  ShoppingBagIcon,
 } from "@/components/icons";
 import StatusTimeline from "@/components/StatusTimeline";
 import { useStore } from "@/lib/store";
 import type { Order, OrderStatus } from "@/lib/types";
+
+interface CheckoutItem {
+  marketplace: string;
+  brandClass: string;
+  item: string;
+  price: number;
+  suggestedSize: Order["size"];
+  awb: string;
+}
+
+/** Simulated partner-checkout catalogue (Prompt 7 entry to the locker flow). */
+const CHECKOUT_CATALOG: CheckoutItem[] = [
+  { marketplace: "Amazon.in", brandClass: "bg-amber-500", item: "Sony WH-CH720N Wireless Headphones", price: 8990, suggestedSize: "M", awb: "AMZ-8841209" },
+  { marketplace: "Flipkart", brandClass: "bg-blue-600", item: "Nike Revolution 7 Running Shoes (UK 9)", price: 3695, suggestedSize: "L", awb: "FKT-5519034" },
+  { marketplace: "Meesho", brandClass: "bg-pink-600", item: "Cotton Handloom Kurta Set", price: 749, suggestedSize: "S", awb: "MSH-3310982" },
+  { marketplace: "Myntra", brandClass: "bg-rose-500", item: "H&M Oversized Linen Blazer", price: 2999, suggestedSize: "M", awb: "MYN-7741290" },
+];
 
 const STATUS_META: Record<OrderStatus, { pill: string; human: string }> = {
   RESERVED_AT_CHECKOUT: {
@@ -215,7 +236,64 @@ function OrderCard({ order }: { order: Order }) {
 }
 
 export default function CustomerPage() {
-  const { state, hydrated } = useStore();
+  const { state, hydrated, setState } = useStore();
+  const router = useRouter();
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [selectedIdx, setSelectedIdx] = useState(0);
+
+  function startCheckout() {
+    const item = CHECKOUT_CATALOG[selectedIdx];
+    const now = new Date().toISOString();
+    const newId = `ORD-${item.awb.slice(0, 3)}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const newOrder: Order = {
+      id: newId,
+      awb: item.awb,
+      marketplace: item.marketplace,
+      item: item.item,
+      price: item.price,
+      flow: "DELIVERY",
+      status: "RESERVED_AT_CHECKOUT",
+      lockerId: null,
+      lockerName: null,
+      size: item.suggestedSize,
+      compartmentId: null,
+      failedAttempts: 0,
+      failureReason: null,
+      customerPin: null,
+      customerQr: null,
+      courierPin: null,
+      courierQr: null,
+      expiresAt: null,
+      refundStatus: null,
+      returnPhotoProof: null,
+      timeline: [
+        {
+          time: now,
+          label: "Checkout redirect: order placed — pick your Bounzo locker next. No PIN minted yet.",
+          actor: "Customer",
+        },
+      ],
+    };
+    setState((prev) => ({
+      ...prev,
+      orders: [newOrder, ...prev.orders],
+      events: [
+        {
+          id: `EVT-${Date.now().toString().slice(-6)}`,
+          type: "CHECKOUT_REDIRECT",
+          actorRole: "Customer",
+          timestamp: now,
+          lockerId: null,
+          compartmentId: null,
+          orderId: newId,
+          note: `${item.marketplace} checkout chose Bounzo (simulated). Awaiting locker selection — no codes minted.`,
+        },
+        ...prev.events,
+      ],
+    }));
+    setCheckoutOpen(false);
+    router.push(`/lockers?orderId=${newId}&type=delivery`);
+  }
 
   return (
     <section className="mx-auto w-full max-w-2xl space-y-4">
@@ -230,6 +308,29 @@ export default function CustomerPage() {
           Demo data
         </span>
       </div>
+
+      {hydrated && (
+        <div className="rounded-2xl bg-white border border-slate-200 p-3.5 shadow-sm flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <ShoppingBagIcon className="w-5 h-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-extrabold text-slate-900">Shopping on Amazon / Flipkart?</p>
+              <p className="text-[11px] text-slate-500 leading-snug">
+                Test the checkout redirect — choose Bounzo instead of your home address.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCheckoutOpen(true)}
+            className="min-h-[44px] px-3 py-2 rounded-xl bg-[#0F1E3D] hover:bg-slate-800 text-white text-xs font-extrabold inline-flex items-center gap-1 shrink-0 transition active:scale-[0.97]"
+          >
+            <PlusIcon className="w-4 h-4" /> Checkout
+          </button>
+        </div>
+      )}
 
       {!hydrated ? (
         <div className="rounded-2xl bg-white border border-slate-200 p-6 text-sm text-slate-500 shadow-sm">
@@ -250,6 +351,68 @@ export default function CustomerPage() {
           {state.orders.map((order) => (
             <OrderCard key={order.id} order={order} />
           ))}
+        </div>
+      )}
+
+      {checkoutOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Simulated partner checkout">
+          <div className="w-full max-w-xl bg-white rounded-t-3xl p-4 space-y-3.5 shadow-2xl max-h-[92%] overflow-y-auto">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">
+                  Partner checkout simulation
+                </p>
+                <h2 className="text-base font-extrabold text-slate-900">Choose a sample order</h2>
+                <p className="text-[11px] text-slate-500">Then deliver it to a Bounzo Locker instead of home.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCheckoutOpen(false)}
+                aria-label="Close checkout simulation"
+                className="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-black shrink-0 active:scale-95 transition"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {CHECKOUT_CATALOG.map((item, idx) => (
+                <button
+                  key={item.awb}
+                  type="button"
+                  onClick={() => setSelectedIdx(idx)}
+                  aria-pressed={idx === selectedIdx}
+                  className={`w-full min-h-[52px] text-left p-3 rounded-2xl border-2 transition flex items-center justify-between gap-2 active:scale-[0.99] ${
+                    idx === selectedIdx
+                      ? "border-emerald-500 bg-emerald-50/70"
+                      : "border-slate-200 bg-white hover:border-slate-300"
+                  }`}
+                >
+                  <span className="min-w-0">
+                    <span className={`inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold text-white ${item.brandClass}`}>
+                      {item.marketplace}
+                    </span>
+                    <span className="block mt-1 text-xs font-extrabold text-slate-900 leading-snug">{item.item}</span>
+                    <span className="block text-[10px] font-bold text-slate-500 mt-0.5">
+                      Suggested size {item.suggestedSize} · {item.awb}
+                    </span>
+                  </span>
+                  <span className="text-xs font-black text-slate-800 shrink-0">₹{item.price.toLocaleString("en-IN")}</span>
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={startCheckout}
+              className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.99]"
+            >
+              <MapPinIcon className="w-4 h-4" /> Deliver to Bounzo Locker (pick hub)
+            </button>
+            <p className="text-center text-[10px] text-slate-400">
+              Simulation only — no real Amazon/Flipkart order is created or charged.
+            </p>
+          </div>
         </div>
       )}
     </section>

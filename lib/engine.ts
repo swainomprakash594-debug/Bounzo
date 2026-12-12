@@ -67,6 +67,16 @@ export function reserveCompartment(
   const order = findOrder(state, orderId);
   if (!order) return { state: input, reservation: null, error: "Order not found." };
 
+  // Changing your mind: release this order's previous hold before allocating a new one.
+  if (order.compartmentId) {
+    const prev = state.compartments.find((c) => c.id === order.compartmentId);
+    if (prev && prev.status === "reserved" && prev.orderId === orderId) {
+      prev.status = "free";
+      prev.orderId = null;
+    }
+    order.compartmentId = null;
+  }
+
   const free = state.compartments
     .filter(
       (c) =>

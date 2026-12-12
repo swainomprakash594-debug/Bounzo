@@ -7,7 +7,8 @@ import { Suspense, useMemo, useState } from "react";
 import { ClockIcon, PackageIcon, ShieldCheckIcon } from "@/components/icons";
 import { reserveCompartment } from "@/lib/engine";
 import { useStore } from "@/lib/store";
-import type { Order, Size } from "@/lib/types";
+import LockerMapLeaflet from "@/components/LockerMapLeaflet";
+import type { Locker, Order, Size } from "@/lib/types";
 
 const SIZE_RANK: Record<Size, number> = { S: 0, M: 1, L: 2, XL: 3 };
 const SIZES: Size[] = ["S", "M", "L", "XL"];
@@ -142,65 +143,15 @@ const PIN_POSITIONS_BY_ID: Record<string, [number, number]> = {
   "LOC-APARTMENT": [318, 272],
 };
 
-function LockerMap({
-  lockers,
-  compartments,
-  selectedId,
-  onSelect,
-  size,
-  matchedIds,
-}: {
-  lockers: { id: string; name: string }[];
+function LockerMap(props: {
+  lockers: Locker[];
   compartments: { lockerId: string; status: string; size: Size }[];
   selectedId: string;
   onSelect: (id: string) => void;
   size: Size;
   matchedIds: Set<string> | null;
 }) {
-  const freeFitting = (lockerId: string) =>
-    compartments.filter(
-      (c) => c.lockerId === lockerId && c.status === "free" && SIZE_RANK[c.size] >= SIZE_RANK[size],
-    ).length;
-
-  return (
-    <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
-      <div className="flex items-center justify-between px-3.5 py-2 bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-600">
-        <span>Bhubaneswar locker map (schematic)</span>
-        <span className="text-slate-400 normal-case tracking-normal">Tap a pin</span>
-      </div>
-      <svg viewBox="0 0 640 320" className="w-full block select-none" role="img" aria-label="Schematic map of Bounzo locker locations in Bhubaneswar">
-        <rect width="640" height="320" fill="#EFF6FF" />
-        <rect x="24" y="24" width="220" height="120" rx="14" fill="#FFFFFF" fillOpacity="0.65" stroke="#BFDBFE" />
-        <text x="40" y="44" fill="#1D4ED8" fontSize="12" fontWeight="700">PATIA · IT + HOSTELS</text>
-        <rect x="392" y="150" width="220" height="96" rx="14" fill="#FFFFFF" fillOpacity="0.65" stroke="#FDE68A" />
-        <text x="408" y="170" fill="#B45309" fontSize="12" fontWeight="700">RASULGARH</text>
-        <rect x="238" y="228" width="180" height="76" rx="14" fill="#FFFFFF" fillOpacity="0.65" stroke="#A7F3D0" />
-        <text x="254" y="248" fill="#047857" fontSize="12" fontWeight="700">SAHEED NAGAR</text>
-        <path d="M16 158 L624 158" stroke="#FFFFFF" strokeWidth="14" strokeLinecap="round" />
-        <path d="M16 158 L624 158" stroke="#CBD5E1" strokeWidth="1.5" strokeDasharray="8 6" />
-        <path d="M300 12 L300 308" stroke="#FFFFFF" strokeWidth="12" strokeLinecap="round" />
-        <path d="M300 12 L300 308" stroke="#CBD5E1" strokeWidth="1.5" strokeDasharray="8 6" />
-        <path d="M24 52 Q 320 30 616 76" fill="none" stroke="#6366F1" strokeWidth="3" strokeDasharray="6 5" />
-        <text x="320" y="38" textAnchor="middle" fill="#4F46E5" fontSize="11" fontWeight="700">METRO LINE</text>
-        {lockers.map((locker) => {
-          const [x, y] = PIN_POSITIONS_BY_ID[locker.id] ?? [320, 160];
-          const fits = freeFitting(locker.id);
-          const selected = locker.id === selectedId;
-          const dimmed = matchedIds !== null && !matchedIds.has(locker.id);
-          return (
-            <g key={locker.id} onClick={() => onSelect(locker.id)} className="cursor-pointer" opacity={dimmed ? 0.3 : 1}>
-              {selected && <circle cx={x} cy={y} r="24" fill="#10B981" fillOpacity="0.22" />}
-              <circle cx={x} cy={y} r={selected ? 17 : 14} fill={selected ? "#059669" : fits > 0 ? "#0F1E3D" : "#94A3B8"} stroke="#FFFFFF" strokeWidth="3" />
-              <text x={x} y={y + 4} textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="800">{fits}</text>
-              <text x={x} y={y + 36} textAnchor="middle" fill={selected ? "#047857" : "#334155"} fontSize="11" fontWeight="700">
-                {fits} {size} free
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-    </div>
-  );
+  return <LockerMapLeaflet {...props} />;
 }
 
 function LockerSearch({
@@ -421,6 +372,43 @@ function LockerPicker() {
     (order.status === "RETURN_DROP_RESERVED" || order.status === "READY_FOR_PICKUP");
   if ((passParam === "1" || justReserved || hasPass) && hasPass) {
     return <PassView order={order} />;
+  }
+
+  // Delivery just reserved in this session: capacity held, no customer code yet (JIT rule).
+  if (justReserved && order.flow === "DELIVERY" && order.compartmentId) {
+    const comp = state.compartments.find((c) => c.id === order.compartmentId);
+    return (
+      <section className="mx-auto w-full max-w-xl space-y-4">
+        <div className="rounded-2xl bg-white border border-emerald-300 p-6 text-center shadow-sm">
+          <div className="flex justify-center">
+            <span className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <ShieldCheckIcon className="w-6 h-6" />
+            </span>
+          </div>
+          <h1 className="mt-3 text-2xl font-extrabold text-[#0F1E3D]">Locker reserved</h1>
+          <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+            <b>{comp?.code ?? "Compartment"}</b> at <b>{order.lockerName}</b> is held for your{" "}
+            {order.item}.
+          </p>
+          <p className="mt-3 rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-2.5 text-[11px] leading-snug text-indigo-900">
+            <b>Security rule:</b> your pickup QR/PIN is created only after the courier deposits
+            the parcel and closes the door. The courier gets a separate deposit code at dispatch.
+          </p>
+          <div className="mt-4 flex gap-2.5">
+            <Link href="/customer" className="flex-1 min-h-[48px] flex items-center justify-center py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition active:scale-[0.99]">
+              Track in My Orders →
+            </Link>
+            <button
+              type="button"
+              onClick={() => setJustReserved(false)}
+              className="min-h-[48px] px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-extrabold transition active:scale-[0.99]"
+            >
+              Change locker
+            </button>
+          </div>
+        </div>
+      </section>
+    );
   }
 
   const isReturn = order.flow === "RETURN";

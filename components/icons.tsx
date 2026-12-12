@@ -125,6 +125,25 @@ export function ShieldCheckIcon(props: IconProps) {
   );
 }
 
+export function ShoppingBagIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+      <path d="M3 6h18" />
+      <path d="M16 10a4 4 0 0 0-8 0" />
+    </Base>
+  );
+}
+
+export function PlusIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M5 12h14" />
+      <path d="M12 5v14" />
+    </Base>
+  );
+}
+
 export function QrCodeIcon(props: IconProps) {
   return (
     <Base {...props}>
