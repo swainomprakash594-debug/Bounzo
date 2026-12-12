@@ -137,7 +137,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
       photoProof: {
         compartmentId: comp?.code ?? session.compartmentId,
         timestampLabel: ts,
-        hash: fakeHash(`${session.orderId}-${session.compartmentId}-${Date.now()}`),
+        hash: fakeHash(`${session.orderId}-${session.compartmentId}-${ts}`),
       },
     });
     setError("");

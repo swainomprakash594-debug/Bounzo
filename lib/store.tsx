@@ -45,6 +45,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (raw) {
         const parsed = JSON.parse(raw) as AppState;
         if (parsed && Array.isArray(parsed.orders) && Array.isArray(parsed.compartments)) {
+          // One-time sync from the external localStorage system after mount (intentional).
+          // eslint-disable-next-line react-hooks/set-state-in-effect
           setState(parsed);
           setHydrated(true);
           return;

@@ -18,10 +18,6 @@ const SIZE_HINT: Record<Size, string> = {
   L: "Backpack, blazer, large box",
   XL: "Bulky items",
 };
-const PIN_POSITIONS: [number, number][] = [
-  [92, 52], [320, 42], [132, 150], [492, 58], [578, 142], [342, 152],
-];
-
 function useLockerOrder() {
   const searchParams = useSearchParams();
   const { state, hydrated, setState } = useStore();
@@ -134,15 +130,6 @@ function lockerMatches(locker: { id: string; name: string; area: string; kind: s
   return q.split(/\s+/).every((tok) => hay.includes(tok));
 }
 
-const PIN_POSITIONS_BY_ID: Record<string, [number, number]> = {
-  "LOC-INFOCITY": [150, 92],
-  "LOC-KIIT": [330, 66],
-  "LOC-HOSTEL": [168, 232],
-  "LOC-ESPLANADE": [508, 210],
-  "LOC-RAILWAY": [452, 282],
-  "LOC-APARTMENT": [318, 272],
-};
-
 function LockerMap(props: {
   lockers: Locker[];
   compartments: { lockerId: string; status: string; size: Size }[];
@@ -179,7 +166,6 @@ function LockerSearch({
       map.set(zone, cur);
     }
     return [...map.entries()];
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lockers, compartments, size]);
 
   return (

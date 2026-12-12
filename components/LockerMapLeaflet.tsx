@@ -38,7 +38,9 @@ export default function LockerMapLeaflet({
   // Leaflet is loaded dynamically inside the effect (window-only library).
   const leafletRef = useRef<typeof import("leaflet") | null>(null);
   const onSelectRef = useRef(onSelect);
-  onSelectRef.current = onSelect;
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+  }, [onSelect]);
   const [ready, setReady] = useState(0);
   const fittedRef = useRef(false);
 
