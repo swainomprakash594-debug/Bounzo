@@ -112,15 +112,13 @@ npm run dev
 
 Open **http://localhost:3000** → redirects to `/customer`. Try `/ops` → **Reset demo state** to restore the seeded scenario anytime.
 
-## 🎬 3-minute demo walkthrough
+## 🎬 Watch the demo
 
-| Time | Flow |
-|---|---|
-| **0:00** | Checkout → pick a locker on the real map → reserve |
-| **0:30** | Courier dispatches (deposit code) → kiosk door opens → customer PIN mints |
-| **1:10** | **Rescue flow:** failed pickup banner → QR pass → kiosk drop with photo proof → refund clock starts |
-| **2:20** | Courier evening pickup + QC → refund initiated → Ops audit log proof |
-| **2:50** | Evidence close: 21% · 88.5% · 20–25% — *"Bounzo removes the appointment."* |
+[![Watch the Bounzo demo on YouTube](https://img.youtube.com/vi/6Vyj_h5qWsg/maxresdefault.jpg)](https://www.youtube.com/watch?v=6Vyj_h5qWsg)
+
+**▶ [Bounzo — 24/7 Smart Lockers (75s demo film)](https://www.youtube.com/watch?v=6Vyj_h5qWsg)**
+
+Narrated walkthrough covering both flows end-to-end: checkout → locker on the real map → reserve → QR pass → kiosk deposit/pickup → return rescue → courier QC → refund initiated → audit proof.
 
 ---
 
@@ -168,6 +166,6 @@ Roadmap: accounts, marketplace/courier APIs, payments, OEM locker integration.
 
 Built with ❤️ by **Team 404_DUO** · HackOdisha 6.0
 
-[🌐 Live Demo](https://bounzo.vercel.app) · [🎬 Demo Video](https://bounzo.vercel.app) · [🐙 Source](https://github.com/swainomprakash594-debug/Bounzo)
+[🌐 Live Demo](https://bounzo.vercel.app) · [🎬 Demo Video](https://www.youtube.com/watch?v=6Vyj_h5qWsg) · [🐙 Source](https://github.com/swainomprakash594-debug/Bounzo)
 
 </div>
