@@ -141,7 +141,7 @@ export default function CourierPage() {
             )}
 
             {order.status === "OUT_FOR_DELIVERY" && (
-              <div className="rounded-xl bg-indigo-50 border border-indigo-200 p-3 flex items-center justify-between gap-3">
+              <div className="rounded-xl bg-indigo-50 border border-indigo-200 p-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold uppercase text-indigo-700">
                     Assigned Door {compartmentCode(state, order)} • Your deposit PIN
@@ -222,7 +222,7 @@ export default function CourierPage() {
               )}
 
               {order.status === "RETURN_PICKUP_DISPATCHED" && (
-                <div className="rounded-xl bg-indigo-50 border border-indigo-200 p-3 flex items-center justify-between gap-3">
+                <div className="rounded-xl bg-indigo-50 border border-indigo-200 p-3 flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-[10px] font-bold uppercase text-indigo-700">
                       Door {compartmentCode(state, order)} • Your collection PIN

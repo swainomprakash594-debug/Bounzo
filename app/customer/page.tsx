@@ -11,7 +11,9 @@ import {
   PackageIcon,
   PlusIcon,
   ShoppingBagIcon,
+  XIcon,
 } from "@/components/icons";
+import DemoGuide from "@/components/DemoGuide";
 import StatusTimeline from "@/components/StatusTimeline";
 import { useStore } from "@/lib/store";
 import type { Order, OrderStatus } from "@/lib/types";
@@ -297,6 +299,7 @@ export default function CustomerPage() {
 
   return (
     <section className="mx-auto w-full max-w-2xl space-y-4">
+      <DemoGuide />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-extrabold text-[#0F1E3D]">Welcome back</h1>
@@ -369,9 +372,9 @@ export default function CustomerPage() {
                 type="button"
                 onClick={() => setCheckoutOpen(false)}
                 aria-label="Close checkout simulation"
-                className="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-black shrink-0 active:scale-95 transition"
+                className="min-w-[44px] min-h-[44px] rounded-full bg-slate-100 text-slate-600 inline-flex items-center justify-center shrink-0 active:scale-95 transition"
               >
-                ×
+                <XIcon className="w-4 h-4" />
               </button>
             </div>
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { Suspense, useMemo, useState } from "react";
-import { ClockIcon, PackageIcon, ShieldCheckIcon } from "@/components/icons";
+import { ClockIcon, PackageIcon, ShieldCheckIcon, XIcon } from "@/components/icons";
 import { reserveCompartment } from "@/lib/engine";
 import { useStore } from "@/lib/store";
 import LockerMapLeaflet from "@/components/LockerMapLeaflet";
@@ -99,13 +99,13 @@ function PassView({ order }: { order: Order }) {
       <div className="flex gap-2.5">
         <Link
           href={`/kiosk/${order.lockerId}`}
-          className="flex-1 flex items-center justify-center py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition active:scale-[0.99]"
+          className="flex-1 min-h-[44px] flex items-center justify-center px-3 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold text-center transition active:scale-[0.99]"
         >
           Go to kiosk terminal →
         </Link>
         <Link
           href="/customer"
-          className="px-4 flex items-center justify-center py-3 rounded-xl bg-[#0F1E3D] hover:bg-slate-800 text-white text-sm font-extrabold transition active:scale-[0.99]"
+          className="min-h-[44px] px-4 flex items-center justify-center py-3 rounded-xl bg-[#0F1E3D] hover:bg-slate-800 text-white text-sm font-extrabold whitespace-nowrap transition active:scale-[0.99]"
         >
           My orders
         </Link>
@@ -191,16 +191,16 @@ function LockerSearch({
           type="search"
           placeholder="Search your area — Patia, Infocity, Station, Saheed Nagar…"
           aria-label="Search locker locations by area"
-          className="w-full min-h-[48px] rounded-xl border-2 border-slate-200 bg-white px-4 py-3 pr-10 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500"
+          className="w-full min-h-[48px] rounded-xl border-2 border-slate-200 bg-white px-4 py-3 pr-12 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500"
         />
         {query && (
           <button
             type="button"
             onClick={() => onQueryChange("")}
             aria-label="Clear search"
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-black"
+            className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-full text-slate-600 inline-flex items-center justify-center"
           >
-            ×
+            <XIcon className="w-4 h-4" />
           </button>
         )}
       </div>
@@ -240,16 +240,21 @@ function ExplorerView() {
 
   return (
     <section className="mx-auto w-full max-w-3xl space-y-4">
-      <div>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-amber-600">
-          Find a Bounzo locker
-        </p>
-        <h1 className="mt-1 text-3xl font-extrabold text-[#0F1E3D]">Lockers near you</h1>
-        <p className="mt-1.5 text-sm text-slate-600">
-          {query.trim()
-            ? `${matched.length} locker${matched.length === 1 ? "" : "s"} match “${query.trim()}”`
-            : `${state.lockers.length} lockers across Bhubaneswar — search your area to see what is near you.`}
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-amber-600">
+            Find a Bounzo locker
+          </p>
+          <h1 className="mt-1 text-3xl font-extrabold text-[#0F1E3D]">Lockers near you</h1>
+          <p className="mt-1.5 text-sm text-slate-600">
+            {query.trim()
+              ? `${matched.length} locker${matched.length === 1 ? "" : "s"} match “${query.trim()}”`
+              : `${state.lockers.length} lockers across Bhubaneswar — search your area to see what is near you.`}
+          </p>
+        </div>
+        <span className="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-[10px] font-extrabold uppercase tracking-wide text-amber-800">
+          Demo data
+        </span>
       </div>
 
       <LockerSearch query={query} onQueryChange={setQuery} lockers={state.lockers} compartments={state.compartments} size={size} />
@@ -359,7 +364,7 @@ function LockerPicker() {
         </p>
         <Link
           href="/customer"
-          className="mt-4 inline-flex px-4 min-h-[44px] py-2.5 rounded-xl bg-[#0F1E3D] text-white text-sm font-bold"
+          className="mt-4 inline-flex items-center px-4 min-h-[44px] py-2.5 rounded-xl bg-[#0F1E3D] text-white text-sm font-bold"
         >
           Go to my orders →
         </Link>
@@ -562,7 +567,7 @@ function LockerPicker() {
             type="button"
             onClick={handleReserve}
             disabled={selectedFits === 0}
-            className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 text-white text-sm font-extrabold transition active:scale-[0.99]"
+            className="w-full min-h-[44px] py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 text-white text-sm font-extrabold transition active:scale-[0.99]"
           >
             {isReturn
               ? `Hold Size ${effectiveSize} for 4h & get my drop-off PIN`

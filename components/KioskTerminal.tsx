@@ -191,7 +191,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
       <section className="mx-auto w-full max-w-2xl rounded-2xl bg-white border border-rose-200 p-6 shadow-sm">
         <h1 className="text-xl font-extrabold text-rose-700">Unknown locker terminal</h1>
         <p className="mt-1 text-sm text-slate-600">“{lockerId}” doesn&apos;t match any Bounzo locker in this demo.</p>
-        <Link href="/kiosk" className="mt-4 inline-flex px-4 py-2.5 rounded-xl bg-[#0F1E3D] text-white text-sm font-bold">← Choose a locker terminal</Link>
+        <Link href="/kiosk" className="mt-4 inline-flex items-center min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0F1E3D] text-white text-sm font-bold">← Choose a locker terminal</Link>
       </section>
     );
   }
@@ -296,7 +296,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
                 {session.photoProof ? (
                   <ParcelProofThumb proof={session.photoProof} />
                 ) : (
-                  <button type="button" onClick={capturePhoto} className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold active:scale-[0.99] transition">
+                  <button type="button" onClick={capturePhoto} className="w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
                     <CameraIcon className="w-4 h-4 text-emerald-300 shrink-0" /> Snap sealed parcel + tag photo
                   </button>
                 )}
@@ -351,7 +351,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
 
           {error && <p role="alert" className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">{error}</p>}
 
-          <button type="button" onClick={handleCloseDoor} className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition active:scale-[0.99]">
+          <button type="button" onClick={handleCloseDoor} className="w-full min-h-[44px] py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold flex items-center justify-center gap-1.5 transition active:scale-[0.99]">
             <LockIcon className="w-4 h-4 shrink-0" /> {session.role === "CUSTOMER_PICKUP" ? "Collect parcel & close door" : "Close door (sensor confirms)"}
           </button>
         </div>
@@ -372,7 +372,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
               aria-label="6 digit locker PIN"
               className="flex-1 min-w-0 text-center font-mono text-xl font-black tracking-[0.35em] py-3 px-3 rounded-xl bg-slate-50 border-2 border-slate-300 text-[#0F1E3D] placeholder:text-slate-400 focus:outline-none focus:border-emerald-500"
             />
-            <button type="button" onClick={() => handleUnlock()} className="px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shrink-0 transition active:scale-[0.97]">
+            <button type="button" onClick={() => handleUnlock()} className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shrink-0 transition active:scale-[0.97]">
               Unlock
             </button>
           </div>
