@@ -10,6 +10,7 @@ import {
   openByCode,
 } from "@/lib/engine";
 import { CameraIcon, CheckIcon, LockIcon, UnlockIcon } from "@/components/icons";
+import ParcelProofThumb from "@/components/ParcelProofThumb";
 import { useStore } from "@/lib/store";
 import type { ParcelProof } from "@/lib/types";
 
@@ -49,27 +50,6 @@ function fakeHash(seed: string): string {
     h = Math.imul(h, 16777619);
   }
   return `${(h >>> 0).toString(16).padStart(8, "0")}9f4e2a1c`;
-}
-
-function ProofThumb({ proof }: { proof: ParcelProof }) {
-  return (
-    <div className="flex items-center gap-2.5 rounded-xl border border-emerald-300 bg-emerald-50 p-2.5">
-      <svg viewBox="0 0 88 64" className="w-16 h-12 rounded-lg shrink-0 border border-slate-300 bg-slate-100" aria-label="Simulated bay camera photo proof">
-        <rect width="88" height="64" fill="#F1F5F9" />
-        <polygon points="8,8 80,8 74,56 14,56" fill="#E2E8F0" stroke="#94A3B8" />
-        <rect x="22" y="20" width="44" height="28" rx="3" fill="#d97706" stroke="#fbbf24" strokeWidth="1.2" />
-        <rect x="41" y="20" width="6" height="28" fill="#fef3c7" opacity="0.9" />
-        <polygon points="56,14 68,14 70,24 58,24" fill="#10b981" />
-        <text x="11" y="14" fill="#047857" fontSize="5.2" fontFamily="monospace" fontWeight="bold">CAM-BAY • OK</text>
-        <text x="11" y="53" fill="#64748B" fontSize="4.8" fontFamily="monospace">{proof.timestampLabel}</text>
-      </svg>
-      <div className="min-w-0 text-[10px] leading-snug">
-        <p className="font-extrabold text-emerald-900 uppercase">Sealed parcel verified (simulation)</p>
-        <p className="text-slate-600 truncate">Bay {proof.compartmentId} • {proof.timestampLabel}</p>
-        <p className="font-mono text-slate-500 truncate">SHA-256: {proof.hash}</p>
-      </div>
-    </div>
-  );
 }
 
 export default function KioskTerminal({ lockerId }: { lockerId: string }) {
@@ -314,7 +294,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
               <div className="bg-white rounded-xl border border-emerald-200 p-3 space-y-2">
                 <p className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">1 · Bay camera photo proof (simulation)</p>
                 {session.photoProof ? (
-                  <ProofThumb proof={session.photoProof} />
+                  <ParcelProofThumb proof={session.photoProof} />
                 ) : (
                   <button type="button" onClick={capturePhoto} className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold active:scale-[0.99] transition">
                     <CameraIcon className="w-4 h-4 text-emerald-300 shrink-0" /> Snap sealed parcel + tag photo
@@ -347,7 +327,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
               {session.photoProof && (
                 <div>
                   <p className="text-[10px] font-extrabold uppercase text-slate-500 mb-1.5">Customer drop-off photo reference</p>
-                  <ProofThumb proof={session.photoProof} />
+                  <ParcelProofThumb proof={session.photoProof} />
                 </div>
               )}
               <p className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">Courier QC verification</p>

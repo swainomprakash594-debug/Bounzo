@@ -170,8 +170,26 @@ export function dispatchDelivery(input: AppState, orderId: string): EngineResult
   if (order.status !== "RESERVED_AT_CHECKOUT") {
     return { state: input, reservation: null, error: "Order is not awaiting dispatch." };
   }
-  if (!order.compartmentId || !order.lockerId) {
-    return { state: input, reservation: null, error: "No locker compartment reserved for this order." };
+  if (!order.lockerId) {
+    return { state: input, reservation: null, error: "No locker selected for this order." };
+  }
+
+  // JIT assignment: checkout held capacity only; pick the exact fitting compartment now.
+  if (!order.compartmentId) {
+    const fit = state.compartments
+      .filter(
+        (c) =>
+          c.lockerId === order.lockerId &&
+          c.status === "free" &&
+          SIZE_RANK[c.size] >= SIZE_RANK[order.size],
+      )
+      .sort((a, b) => SIZE_RANK[a.size] - SIZE_RANK[b.size])[0];
+    if (!fit) {
+      return { state: input, reservation: null, error: `No ${order.size} (or larger) compartment is free at ${lockerName(state, order.lockerId)}.` };
+    }
+    fit.status = "reserved";
+    fit.orderId = orderId;
+    order.compartmentId = fit.id;
   }
 
   const comp = state.compartments.find((c) => c.id === order.compartmentId);
