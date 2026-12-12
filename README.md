@@ -153,6 +153,15 @@ Roadmap: accounts, marketplace/courier APIs, payments, OEM locker integration.
 
 ---
 
+## 👥 Team 404_DUO
+
+| Member | GitHub |
+|---|---|
+| **Hara Prasad Gouda** | [@HaraPrasadGouda](https://github.com/HaraPrasadGouda) |
+| **Omprakash Swain** | [@swainomprakash594-debug](https://github.com/swainomprakash594-debug) |
+
+---
+
 <div align="center">
 
 **Bounzo** — 24/7 smart lockers for delivery & returns
