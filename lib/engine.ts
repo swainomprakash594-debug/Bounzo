@@ -3,6 +3,7 @@ import type {
   EngineResult,
   EventLog,
   Order,
+  ParcelProof,
   Reservation,
   Size,
 } from "./types";
@@ -308,6 +309,7 @@ export function depositReturn(
   input: AppState,
   orderId: string,
   checklist: boolean[],
+  photoProof?: ParcelProof | null,
 ): EngineResult {
   const state = clone(input);
   const order = findOrder(state, orderId);
@@ -327,7 +329,8 @@ export function depositReturn(
   order.customerPin = null; // drop credential burned on deposit
   order.customerQr = null;
   order.expiresAt = null;
-  order.refundStatus = `Refund clock started at ${timeLabel} • Awaiting evening courier pickup`;
+  order.returnPhotoProof = photoProof ?? null;
+  order.refundStatus = `Refund clock started at ${timeLabel} • Awaiting evening courier pickup${photoProof ? ` • Photo proof #${photoProof.hash.slice(0, 8)}` : ""}`;
   order.timeline.push({
     time: nowIso(),
     label: `RETURN DEPOSITED ${timeLabel} in ${comp.code} with seal checklist. Refund clock started!`,

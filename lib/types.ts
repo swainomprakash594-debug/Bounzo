@@ -56,6 +56,12 @@ export interface TimelineEntry {
   alert?: boolean;
 }
 
+export interface ParcelProof {
+  compartmentId: string;
+  timestampLabel: string;
+  hash: string;
+}
+
 export interface Order {
   id: string;
   awb: string;
@@ -78,6 +84,7 @@ export interface Order {
   courierQr: string | null;
   expiresAt: string | null;
   refundStatus: string | null;
+  returnPhotoProof?: ParcelProof | null;
   timeline: TimelineEntry[];
 }
 
