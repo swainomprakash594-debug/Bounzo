@@ -25,9 +25,9 @@ Every handover is an append-only, timestamped event — the chain of custody tha
 
 ## Current status
 
-In active development for HackOdisha 6.0. Done so far: app shell with role navigation (Customer / Lockers / Kiosk / Courier / Ops), the full locker data layer (types, seed data, localStorage store, allocation/state-machine engine), and build verification. Customer, kiosk, and courier screens are being built next.
+Complete interactive HackOdisha 6.0 prototype with all 5 role screens working end-to-end: **Customer** (`/customer` with guided pitch stepper), **Lockers** (`/lockers` with real Leaflet + OpenStreetMap map, search, capacity hold, and QR/PIN passes), **Kiosk** (`/kiosk` and `/kiosk/[lockerId]` digital-twin locker bank, PIN/QR unlock, bay camera photo proof, and checklists), **Courier** (`/courier` forward deposits and 1-stop evening return collections), and **Ops** (`/ops` live occupancy, append-only audit log, host partner estimates, and demo controls).
 
-> All orders, lockers and metrics in this demo are **simulated sample data**, clearly labelled in the UI. Locker hardware is simulated with a digital-twin kiosk; production hardware would be partner-supplied.
+> All orders, lockers, and metrics in this demo are **simulated sample data** clearly labelled in the UI. State runs on a `localStorage` demo engine (`bounzo-v1`) with no server backend by design, and physical locker hardware is simulated as a digital twin.
 
 ## Run locally
 
@@ -45,21 +45,30 @@ Open http://localhost:3000 (redirects to `/customer`). Visit `/ops` to see demo-
 | Framework | Next.js (App Router) + TypeScript |
 | UI | Tailwind CSS |
 | State | Seeded demo data + localStorage persistence |
-| QR codes | Generated in-app (`qrcode.react`, added with the locker-picker step) |
-| Map | Custom schematic SVG (no maps API dependency) |
+| QR codes | Generated in-app (`qrcode.react`) |
+| Map | Interactive Leaflet + OpenStreetMap (`leaflet`) |
 | Hosting | Vercel |
+
+## Demo walkthrough (3 minutes)
+
+See [DEMO_SCRIPT.md](./DEMO_SCRIPT.md) for the exact minute-by-minute presenter script and UI button labels:
+
+- **0:00 — Delivery redirect & pickup:** Redirect a checkout order to a commute locker (`+ Checkout` → `Lockers`), dispatch & deposit via `Courier` → `Kiosk`, then collect after work with a private one-time QR/PIN.
+- **1:10 — Failed return pickup rescue (hero flow):** On `Customer`, tap `Switch to locker drop-off →` on the failed return card, reserve a 4-hour hold and show the QR pass, deposit at `Kiosk` with bay photo proof + 3 seal checks, dispatch evening pickup in `Courier`, and complete `Courier QC verification` at `Kiosk` to initiate the refund.
+- **2:20 — Ops & Host Partner View:** Show the live `Ops & Audit Ledger` chain-of-custody log and `Host Partner View` (labelled demo estimates).
+- **2:50 — Close with evidence:** ~21% first-attempt failures (ClickPost 2026), 88.5% RTO after 3+ attempts, and 20–25% fashion returns (Unicommerce 2026).
 
 ## Project structure
 
 ```
-app/customer/   Customer home (orders, passes, timelines)
-app/lockers/    Locker picker + reservation + QR pass
-app/kiosk/      Locker terminal simulation
-app/courier/    Partner courier console (simulated)
-app/ops/        Occupancy, audit log, demo controls
+app/customer/   Customer home (orders, checkout sim, passes, DemoGuide)
+app/lockers/    Locker explorer + Leaflet map + reservation + QR pass
+app/kiosk/      Locker terminal directory & [lockerId] digital-twin kiosk
+app/courier/    Partner courier console (deposits + evening return pickups)
+app/ops/        Occupancy, host partner estimates, audit log, demo controls
 lib/types.ts    Domain types
 lib/seed.ts     Demo seed data (Bhubaneswar commute hubs)
-lib/store.tsx   localStorage-backed global store
+lib/store.tsx   localStorage-backed global store (bounzo-v1)
 lib/engine.ts   Allocation + lifecycle state machine
-components/     Shared UI (AppShell top bar, ...)
+components/     AppShell, DemoGuide, RoleNav, KioskTerminal, LockerMapLeaflet, ParcelProofThumb, StatusTimeline, icons
 ```
