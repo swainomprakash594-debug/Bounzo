@@ -172,3 +172,21 @@ export function QrCodeIcon(props: IconProps) {
     </Base>
   );
 }
+
+export function XIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </Base>
+  );
+}
+
+export function ArrowRightIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
+    </Base>
+  );
+}

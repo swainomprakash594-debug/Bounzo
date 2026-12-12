@@ -298,7 +298,7 @@ export default function OpsPage() {
                 const comp = state.compartments.find((c) => c.id === ev.compartmentId);
                 return (
                   <article key={ev.id} className="rounded-xl bg-white border border-slate-200 p-3 shadow-sm space-y-1">
-                    <div className="flex items-center justify-between gap-2 text-[10px]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
                       <span className="font-mono font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-800">{ev.type}</span>
                       <span className="font-mono text-slate-400 shrink-0">
                         {new Date(ev.timestamp).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
