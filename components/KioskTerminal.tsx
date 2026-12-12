@@ -54,14 +54,14 @@ function fakeHash(seed: string): string {
 function ProofThumb({ proof }: { proof: ParcelProof }) {
   return (
     <div className="flex items-center gap-2.5 rounded-xl border border-emerald-300 bg-emerald-50 p-2.5">
-      <svg viewBox="0 0 88 64" className="w-16 h-12 rounded-lg shrink-0 border border-slate-300 bg-slate-900" aria-label="Simulated bay camera photo proof">
-        <rect width="88" height="64" fill="#0f172a" />
-        <polygon points="8,8 80,8 74,56 14,56" fill="#1e293b" stroke="#334155" />
+      <svg viewBox="0 0 88 64" className="w-16 h-12 rounded-lg shrink-0 border border-slate-300 bg-slate-100" aria-label="Simulated bay camera photo proof">
+        <rect width="88" height="64" fill="#F1F5F9" />
+        <polygon points="8,8 80,8 74,56 14,56" fill="#E2E8F0" stroke="#94A3B8" />
         <rect x="22" y="20" width="44" height="28" rx="3" fill="#d97706" stroke="#fbbf24" strokeWidth="1.2" />
         <rect x="41" y="20" width="6" height="28" fill="#fef3c7" opacity="0.9" />
         <polygon points="56,14 68,14 70,24 58,24" fill="#10b981" />
-        <text x="11" y="14" fill="#34d399" fontSize="5.2" fontFamily="monospace" fontWeight="bold">CAM-BAY • OK</text>
-        <text x="11" y="53" fill="#94a3b8" fontSize="4.8" fontFamily="monospace">{proof.timestampLabel}</text>
+        <text x="11" y="14" fill="#047857" fontSize="5.2" fontFamily="monospace" fontWeight="bold">CAM-BAY • OK</text>
+        <text x="11" y="53" fill="#64748B" fontSize="4.8" fontFamily="monospace">{proof.timestampLabel}</text>
       </svg>
       <div className="min-w-0 text-[10px] leading-snug">
         <p className="font-extrabold text-emerald-900 uppercase">Sealed parcel verified (simulation)</p>
@@ -96,14 +96,15 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
   const activePasses = locker
     ? state.orders.flatMap((o) => {
         if (o.lockerId !== locker.id) return [];
+        const code = state.compartments.find((c) => c.id === o.compartmentId)?.code ?? "—";
         if (o.status === "OUT_FOR_DELIVERY" && o.courierPin)
-          return [{ pin: o.courierPin, badge: "Courier deposit", label: `${o.marketplace} • Door ${o.compartmentId ?? ""}` }];
+          return [{ pin: o.courierPin, badge: "Courier deposit", label: `${o.marketplace} • Door ${code}` }];
         if (o.status === "RETURN_PICKUP_DISPATCHED" && o.courierPin)
-          return [{ pin: o.courierPin, badge: "Courier collect", label: `${o.marketplace} • Door ${o.compartmentId ?? ""}` }];
+          return [{ pin: o.courierPin, badge: "Courier collect", label: `${o.marketplace} • Door ${code}` }];
         if (o.status === "READY_FOR_PICKUP" && o.customerPin)
-          return [{ pin: o.customerPin, badge: "Customer pickup", label: `${o.marketplace} • Door ${o.compartmentId ?? ""}` }];
+          return [{ pin: o.customerPin, badge: "Customer pickup", label: `${o.marketplace} • Door ${code}` }];
         if (o.status === "RETURN_DROP_RESERVED" && o.customerPin)
-          return [{ pin: o.customerPin, badge: "Customer return drop", label: `${o.marketplace} • Door ${o.compartmentId ?? ""}` }];
+          return [{ pin: o.customerPin, badge: "Customer return drop", label: `${o.marketplace} • Door ${code}` }];
         return [];
       })
     : [];
@@ -226,15 +227,15 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
 
   return (
     <section className="mx-auto w-full max-w-2xl space-y-4">
-      <div className="rounded-2xl bg-[#0F1E3D] text-white px-4 py-3.5 flex items-center justify-between gap-3 shadow-sm">
+      <div className="rounded-2xl bg-white border border-slate-200 px-4 py-3.5 flex items-center justify-between gap-3 shadow-sm">
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
           <div className="min-w-0">
-            <h1 className="font-extrabold leading-tight truncate">BOUNZO KIOSK</h1>
-            <p className="text-[11px] text-slate-300 truncate">{locker.name} · Simulated terminal</p>
+            <h1 className="font-extrabold leading-tight truncate text-[#0F1E3D]">BOUNZO KIOSK</h1>
+            <p className="text-[11px] text-slate-500 truncate">{locker.name}</p>
           </div>
         </div>
-        <span className="font-mono font-black text-amber-300 shrink-0">{clock || "—"}</span>
+        <span className="font-mono font-black text-[#0F1E3D] shrink-0">{clock || "—"}</span>
       </div>
 
       {lastMessage && (
@@ -245,8 +246,8 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
       )}
 
       {/* Locker bank */}
-      <div className="rounded-2xl bg-slate-900 p-3.5 border border-slate-700 shadow-sm">
-        <div className="flex items-center justify-between px-1 pb-2.5 text-[10px] font-bold text-slate-300">
+      <div className="rounded-2xl bg-white p-3.5 border border-slate-200 shadow-sm">
+        <div className="flex items-center justify-between px-1 pb-2.5 text-[10px] font-bold text-slate-500">
           <span className="uppercase tracking-wider">Compartment bank</span>
           <span className="flex items-center gap-3">
             <span><span className="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1" />Free</span>
@@ -258,14 +259,14 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
           {compartments.map((comp) => {
             const open = session?.compartmentId === comp.id;
             const tone = open
-              ? "bg-emerald-500/25 border-emerald-400 text-white ring-2 ring-emerald-400"
+              ? "bg-emerald-100 border-emerald-500 text-emerald-900 ring-2 ring-emerald-300 shadow-sm"
               : comp.status === "reserved"
-                ? "bg-amber-950/70 border-amber-500/70 text-amber-200"
+                ? "bg-amber-50 border-amber-300 text-amber-900"
                 : comp.status === "occupied_return"
-                  ? "bg-rose-950/70 border-rose-400/70 text-rose-200"
+                  ? "bg-rose-50 border-rose-300 text-rose-900"
                   : comp.status === "occupied_delivery"
-                    ? "bg-indigo-950/80 border-indigo-400/70 text-indigo-200"
-                    : "bg-slate-800/90 border-slate-700 text-slate-200";
+                    ? "bg-indigo-50 border-indigo-300 text-indigo-900"
+                    : "bg-slate-50 border-slate-200 text-slate-700";
             const label = open
               ? "OPEN"
               : comp.status === "free"
@@ -276,8 +277,8 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
                     ? "RETURN"
                     : "PARCEL";
             return (
-              <div key={comp.id} className="relative rounded-xl bg-slate-950 border border-slate-800 overflow-hidden h-16">
-                <div className="absolute inset-0 flex items-center justify-center text-[8px] font-mono font-bold text-emerald-400/70">
+              <div key={comp.id} className="relative rounded-xl bg-slate-100 border border-slate-200 overflow-hidden h-16">
+                <div className="absolute inset-0 flex items-center justify-center text-[8px] font-mono font-bold text-emerald-600/70">
                   {open ? "BAY OPEN" : ""}
                 </div>
                 <div
@@ -286,7 +287,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
                 >
                   <span className="flex items-center justify-between">
                     <span className="font-mono text-[11px] font-extrabold">{comp.code}</span>
-                    <span className={`w-2 h-2 rounded-full ${open ? "bg-emerald-300 animate-ping" : comp.status === "free" ? "bg-emerald-400" : comp.status === "reserved" ? "bg-amber-400" : "bg-indigo-400"}`} />
+                    <span className={`w-2 h-2 rounded-full ${open ? "bg-emerald-500 animate-ping" : comp.status === "free" ? "bg-emerald-400" : comp.status === "reserved" ? "bg-amber-400" : "bg-indigo-400"}`} />
                   </span>
                   <span className="text-[8px] font-bold opacity-90">{label}</span>
                 </div>
@@ -315,7 +316,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
                 {session.photoProof ? (
                   <ProofThumb proof={session.photoProof} />
                 ) : (
-                  <button type="button" onClick={capturePhoto} className="w-full py-2.5 px-3 rounded-xl bg-slate-900 text-white text-xs font-bold active:scale-[0.99] transition">
+                  <button type="button" onClick={capturePhoto} className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold active:scale-[0.99] transition">
                     <CameraIcon className="w-4 h-4 text-emerald-300 shrink-0" /> Snap sealed parcel + tag photo
                   </button>
                 )}
@@ -375,10 +376,10 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
           </button>
         </div>
       ) : (
-        <div className="rounded-2xl bg-slate-900 border border-slate-700 p-4 text-white space-y-3 shadow-sm">
+        <div className="rounded-2xl bg-white border border-slate-200 p-4 text-slate-900 space-y-3 shadow-sm">
           <div className="flex items-center justify-between">
             <p className="text-xs font-extrabold uppercase tracking-wide">Enter 6-digit PIN or scan QR</p>
-            <span className="text-[10px] font-bold text-emerald-400">Single-use token</span>
+            <span className="text-[10px] font-bold text-emerald-600">Single-use token</span>
           </div>
           <div className="flex gap-2">
             <input
@@ -389,13 +390,13 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
               autoComplete="off"
               placeholder="••••••"
               aria-label="6 digit locker PIN"
-              className="flex-1 min-w-0 text-center font-mono text-xl font-black tracking-[0.35em] py-3 px-3 rounded-xl bg-slate-950 border-2 border-slate-700 text-emerald-300 placeholder:text-slate-600 focus:outline-none focus:border-emerald-400"
+              className="flex-1 min-w-0 text-center font-mono text-xl font-black tracking-[0.35em] py-3 px-3 rounded-xl bg-slate-50 border-2 border-slate-300 text-[#0F1E3D] placeholder:text-slate-400 focus:outline-none focus:border-emerald-500"
             />
-            <button type="button" onClick={() => handleUnlock()} className="px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold shrink-0 transition active:scale-[0.97]">
+            <button type="button" onClick={() => handleUnlock()} className="px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shrink-0 transition active:scale-[0.97]">
               Unlock
             </button>
           </div>
-          {error && <p role="alert" className="text-xs font-semibold text-rose-200 bg-rose-950/90 border border-rose-700 rounded-xl px-3 py-2">{error}</p>}
+          {error && <p role="alert" className="text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-300 rounded-xl px-3 py-2">{error}</p>}
 
           <div className="grid grid-cols-3 gap-1.5">
             {["1", "2", "3", "4", "5", "6", "7", "8", "9", "Clear", "0", "⌫"].map((key) => (
@@ -408,32 +409,32 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
                   else if (key === "⌫") setPinInput((p) => p.slice(0, -1));
                   else if (pinInput.length < 6) setPinInput((p) => p + key);
                 }}
-                className="min-h-[48px] rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 border border-slate-700 font-mono text-sm font-bold transition active:scale-[0.97]"
+                className="min-h-[48px] rounded-xl bg-white hover:bg-slate-100 active:bg-slate-200 border border-slate-200 shadow-sm font-mono text-sm font-bold text-slate-800 transition active:scale-[0.97]"
               >
                 {key}
               </button>
             ))}
           </div>
 
-          <div className="pt-2 border-t border-slate-800 space-y-2">
-            <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">
+          <div className="pt-2 border-t border-slate-200 space-y-2">
+            <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
               Simulate QR scan — active passes at this locker
             </p>
             {activePasses.length === 0 ? (
-              <p className="text-[11px] text-slate-400">No active codes right now. Reserve a locker pass on the Customer tab first.</p>
+              <p className="text-[11px] text-slate-500">No active codes right now. Reserve a locker pass on the Customer tab first.</p>
             ) : (
               activePasses.map((pass) => (
                 <button
                   key={pass.pin}
                   type="button"
                   onClick={() => handleUnlock(pass.pin)}
-                  className="w-full min-h-[48px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left transition active:scale-[0.99]"
+                  className="w-full min-h-[48px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition active:scale-[0.99]"
                 >
                   <span>
                     <span className="block text-[11px] font-bold">{pass.badge} • {pass.label}</span>
-                    <span className="block text-[10px] font-mono text-emerald-300">Tap to scan (PIN {pass.pin})</span>
+                    <span className="block text-[10px] font-mono text-emerald-700">Tap to scan (PIN {pass.pin})</span>
                   </span>
-                  <span className="px-2 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[10px] font-extrabold shrink-0">SCAN QR</span>
+                  <span className="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold shrink-0">SCAN QR</span>
                 </button>
               ))
             )}
