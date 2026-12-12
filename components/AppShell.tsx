@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -20,8 +21,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <header className="bg-[#0F1E3D] text-white sticky top-0 z-40 shadow">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-4">
           <Link href="/customer" className="flex items-center gap-2.5 shrink-0">
-            <span className="w-9 h-9 rounded-xl bg-amber-400 text-[#0F1E3D] flex items-center justify-center font-black text-lg">
-              B
+            <span className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0 p-0.5 shadow">
+              <Image
+                src="/logo-mark.png"
+                alt="Bounzo logo"
+                width={42}
+                height={38}
+                className="h-full w-auto object-contain"
+                priority
+              />
             </span>
             <span className="leading-none">
               <span className="block font-extrabold text-lg tracking-tight">
@@ -37,7 +45,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <nav
             aria-label="Bounzo roles"
-            className="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap ml-auto py-0.5"
+            className="flex flex-1 min-w-0 flex-wrap justify-end items-center gap-1.5 py-0.5"
           >
             {LINKS.map((link) => {
               const active =
