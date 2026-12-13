@@ -22,7 +22,7 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Content-Security-Policy", value: cspHeader },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Permissions-Policy", value: "geolocation=(), camera=(), microphone=()" },
 ];
 
 const nextConfig: NextConfig = {
