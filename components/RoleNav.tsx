@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ComponentType } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import {
   ChartIcon,
   LockIcon,
@@ -13,13 +13,24 @@ import {
 
 type IconComponent = ComponentType<{ className?: string }>;
 
-const LINKS: { href: string; label: string; icon: IconComponent }[] = [
+const PUBLIC_LINKS: { href: string; label: string; icon: IconComponent }[] = [
   { href: "/customer", label: "Customer", icon: PackageIcon },
   { href: "/lockers", label: "Lockers", icon: MapPinIcon },
+];
+
+const DEMO_CONSOLE_LINKS: { href: string; label: string; icon: IconComponent }[] = [
   { href: "/kiosk", label: "Kiosk", icon: LockIcon },
   { href: "/courier", label: "Courier", icon: TruckIcon },
   { href: "/ops", label: "Ops", icon: ChartIcon },
 ];
+
+function useMounted() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  return mounted;
+}
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -27,12 +38,15 @@ function isActive(pathname: string, href: string) {
 
 export function DesktopNav() {
   const pathname = usePathname() ?? "";
+  const mounted = useMounted();
+  const links = mounted ? [...PUBLIC_LINKS, ...DEMO_CONSOLE_LINKS] : PUBLIC_LINKS;
+
   return (
     <nav
-      aria-label="Bounzo roles"
+      aria-label="Primary navigation"
       className="hidden md:flex flex-1 min-w-0 flex-wrap justify-end items-center gap-1.5 py-0.5"
     >
-      {LINKS.map((link) => (
+      {links.map((link) => (
         <Link
           key={link.href}
           href={link.href}
@@ -53,13 +67,16 @@ export function DesktopNav() {
 
 export function MobileBottomNav() {
   const pathname = usePathname() ?? "";
+  const mounted = useMounted();
+  const links = mounted ? [...PUBLIC_LINKS, ...DEMO_CONSOLE_LINKS] : PUBLIC_LINKS;
+
   return (
     <nav
-      aria-label="Bounzo mobile navigation"
+      aria-label="Mobile navigation"
       className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 md:hidden pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid grid-cols-5 max-w-xl mx-auto px-1.5 py-1.5">
-        {LINKS.map((link) => {
+      <div className={`grid ${mounted ? "grid-cols-5" : "grid-cols-2"} max-w-xl mx-auto px-1.5 py-1.5`}>
+        {links.map((link) => {
           const active = isActive(pathname, link.href);
           return (
             <Link

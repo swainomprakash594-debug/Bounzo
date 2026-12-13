@@ -77,7 +77,7 @@ const STATUS_META: Record<OrderStatus, { pill: string; human: string }> = {
     human: "Courier is on the way to collect your return from the locker.",
   },
   REFUND_INITIATED: {
-    pill: "bg-emerald-600 text-white border-emerald-700",
+    pill: "bg-emerald-700 text-white border-emerald-800",
     human: "Courier collected and QC passed. Refund has been initiated.",
   },
 };
@@ -120,7 +120,7 @@ function OrderCard({ order }: { order: Order }) {
           <p className="text-[11px] font-bold text-slate-500">
             {order.marketplace} <span className="font-mono font-medium">• {order.awb}</span>
           </p>
-          <h3 className="mt-0.5 font-bold text-slate-900 leading-snug">{order.item}</h3>
+          <h2 className="mt-0.5 font-bold text-slate-900 leading-snug">{order.item}</h2>
           <p className="mt-1 text-sm font-extrabold text-slate-700">
             ₹{order.price.toLocaleString("en-IN")}
             <span className="ml-2 inline-flex px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-600">
@@ -174,7 +174,7 @@ function OrderCard({ order }: { order: Order }) {
           </p>
           <Link
             href={`/lockers?orderId=${order.id}&type=return`}
-            className="mt-2.5 flex w-full items-center justify-center min-h-[44px] py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition active:scale-[0.99]"
+            className="mt-2.5 flex w-full items-center justify-center min-h-[44px] py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-[#0F1E3D] text-xs font-extrabold transition active:scale-[0.99]"
           >
             Switch to locker drop-off →
           </Link>
@@ -200,7 +200,7 @@ function OrderCard({ order }: { order: Order }) {
       {order.flow === "DELIVERY" && order.status === "READY_FOR_PICKUP" && (
         <Link
           href={`/lockers?orderId=${order.id}&type=delivery&pass=1`}
-          className="flex w-full items-center justify-center min-h-[44px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition active:scale-[0.99]"
+          className="flex w-full items-center justify-center min-h-[44px] py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition active:scale-[0.99]"
         >
           Show pickup QR &amp; PIN →
         </Link>
@@ -224,7 +224,7 @@ function OrderCard({ order }: { order: Order }) {
       {order.flow === "RETURN" && order.status === "RETURN_DROP_RESERVED" && (
         <Link
           href={`/lockers?orderId=${order.id}&type=return&pass=1`}
-          className="flex w-full items-center justify-center min-h-[44px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition active:scale-[0.99]"
+          className="flex w-full items-center justify-center min-h-[44px] py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition active:scale-[0.99]"
         >
           Show drop-off QR &amp; PIN →
         </Link>
@@ -408,11 +408,11 @@ export default function CustomerPage() {
             <button
               type="button"
               onClick={startCheckout}
-              className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.99]"
+              className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.99]"
             >
               <MapPinIcon className="w-4 h-4" /> Deliver to Bounzo Locker (pick hub)
             </button>
-            <p className="text-center text-[10px] text-slate-400">
+            <p className="text-center text-[10px] text-slate-600">
               Simulation only — no real Amazon/Flipkart order is created or charged.
             </p>
           </div>

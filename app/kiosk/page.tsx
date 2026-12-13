@@ -32,7 +32,7 @@ export default function KioskPage() {
                 <p className="mt-3 text-xs font-bold text-slate-600">
                   {free} free · {busy} in use · {comps.length} doors
                 </p>
-                <p className="mt-2 text-xs font-bold text-amber-600">Open terminal →</p>
+                <p className="mt-2 text-xs font-bold text-amber-700">Open terminal →</p>
               </Link>
             );
           })}

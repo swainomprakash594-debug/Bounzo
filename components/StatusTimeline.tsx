@@ -27,7 +27,7 @@ export default function StatusTimeline({ entries }: { entries: TimelineEntry[] }
               ev.alert ? "bg-rose-500" : i === 0 ? "bg-emerald-500" : "bg-slate-300"
             }`}
           />
-          <span className="font-mono text-[10px] text-slate-400 shrink-0 mt-px w-[104px] whitespace-nowrap">
+          <span className="font-mono text-[10px] text-slate-600 shrink-0 mt-px w-[104px] whitespace-nowrap">
             {formatTime(ev.time)}
           </span>
           <span className={ev.alert ? "text-rose-700 font-semibold" : "text-slate-600"}>
