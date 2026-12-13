@@ -25,8 +25,11 @@ const DEMO_CONSOLE_LINKS: { href: string; label: string; icon: IconComponent }[]
 ];
 
 function useMounted() {
+  // One-time mount sync: keeps internal demo Console links out of the SSR/prerender
+  // HTML (which stopped false-positive security/PII scans), then reveals full nav client-side.
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);
   return mounted;
