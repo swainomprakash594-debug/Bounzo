@@ -53,8 +53,11 @@ export default function CourierPage() {
 
   if (!hydrated) {
     return (
-      <section className="mx-auto w-full max-w-3xl rounded-2xl bg-white border border-slate-200 p-6 text-sm text-slate-500 shadow-sm">
-        Loading courier console…
+      <section className="mx-auto w-full max-w-3xl space-y-4">
+        <h1 className="sr-only">Partner Courier Console</h1>
+        <p className="rounded-2xl bg-white border border-slate-200 p-6 text-sm text-slate-600 shadow-sm">
+          Loading courier console…
+        </p>
       </section>
     );
   }
@@ -63,29 +66,29 @@ export default function CourierPage() {
     <section className="mx-auto w-full max-w-3xl space-y-5">
       <div className="rounded-2xl bg-indigo-50 border border-indigo-200 text-slate-900 p-4 shadow-sm">
         <div className="flex items-center justify-between gap-3">
-          <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide">
-            <TruckIcon className="w-4 h-4 text-indigo-600" /> Partner Courier Console
-          </p>
-          <span className="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-bold text-indigo-700">
+          <h1 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-[#0F1E3D]">
+            <TruckIcon className="w-4 h-4 text-indigo-700" /> Partner Courier Console
+          </h1>
+          <span className="px-2 py-0.5 rounded bg-white border border-indigo-200 text-[10px] font-bold text-indigo-800">
             Partner API Sim
           </span>
         </div>
-        <p className="mt-1.5 text-[11px] leading-snug text-indigo-900/80">
+        <p className="mt-1.5 text-[11px] leading-snug text-indigo-950">
           <b>1 stop, many parcels:</b> you only ever see single-use deposit/collection codes.
           Customer pickup codes are never shown here.
         </p>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
           <div className="rounded-xl bg-white border border-indigo-100 shadow-sm p-2.5">
-            <p className="text-lg font-black text-amber-600">{stats.returnsWaiting}</p>
-            <p className="text-[9px] font-bold text-indigo-500 leading-tight">RETURNS WAITING</p>
+            <p className="text-lg font-black text-amber-700">{stats.returnsWaiting}</p>
+            <p className="text-[9px] font-bold text-indigo-700 leading-tight">RETURNS WAITING</p>
           </div>
           <div className="rounded-xl bg-white border border-indigo-100 shadow-sm p-2.5">
-            <p className="text-lg font-black text-sky-600">{stats.toDeposit}</p>
-            <p className="text-[9px] font-bold text-indigo-500 leading-tight">DELIVERIES TO LOCKER</p>
+            <p className="text-lg font-black text-sky-700">{stats.toDeposit}</p>
+            <p className="text-[9px] font-bold text-indigo-700 leading-tight">DELIVERIES TO LOCKER</p>
           </div>
           <div className="rounded-xl bg-white border border-indigo-100 shadow-sm p-2.5">
-            <p className="text-lg font-black text-emerald-600">{stats.refunds}</p>
-            <p className="text-[9px] font-bold text-indigo-500 leading-tight">REFUNDS INITIATED</p>
+            <p className="text-lg font-black text-emerald-700">{stats.refunds}</p>
+            <p className="text-[9px] font-bold text-indigo-700 leading-tight">REFUNDS INITIATED</p>
           </div>
         </div>
       </div>
@@ -187,7 +190,7 @@ export default function CourierPage() {
             <article key={order.id} className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-2.5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-mono text-[10px] font-bold text-rose-600">{order.awb} • {order.marketplace}</p>
+                  <p className="font-mono text-[10px] font-bold text-rose-700">{order.awb} • {order.marketplace}</p>
                   <h3 className="font-bold text-slate-900 leading-snug">{order.item}</h3>
                   <p className="text-[11px] text-slate-500 mt-0.5">
                     {order.lockerName} • Door {compartmentCode(state, order)}
@@ -195,7 +198,7 @@ export default function CourierPage() {
                 </div>
                 <span className={`shrink-0 px-2 py-1 rounded-full text-[10px] font-bold border whitespace-nowrap ${
                   order.status === "REFUND_INITIATED"
-                    ? "bg-emerald-600 text-white border-emerald-700"
+                    ? "bg-emerald-700 text-white border-emerald-800"
                     : order.status === "RETURN_PICKUP_DISPATCHED"
                       ? "bg-indigo-100 text-indigo-800 border-indigo-200"
                       : "bg-amber-100 text-amber-800 border-amber-300"
@@ -248,7 +251,7 @@ export default function CourierPage() {
           ))}
 
         {returnOrders.some((o) => o.status === "RETURN_RESCUE_NEEDED" || o.status === "AWAITING_PICKUP" || o.status === "RETURN_DROP_RESERVED") && (
-          <p className="text-[11px] text-slate-400 px-1">
+          <p className="text-[11px] text-slate-600 px-1">
             Returns still at customers&apos; homes (rescue-needed / awaiting pickup / drop reserved) appear here only after they&apos;re deposited in a locker.
           </p>
         )}

@@ -55,7 +55,7 @@ function PassView({ order }: { order: Order }) {
   return (
     <section className="max-w-xl mx-auto space-y-4">
       <div>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-600">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
           {isReturn ? "Return drop-off pass" : "Pickup pass"}
         </p>
         <h1 className="mt-1 text-3xl font-extrabold text-[#0F1E3D]">
@@ -72,7 +72,7 @@ function PassView({ order }: { order: Order }) {
         <div className="bg-white p-3 rounded-2xl border border-slate-200">
           <QRCodeSVG value={qrValue} size={196} fgColor="#0F1E3D" bgColor="#FFFFFF" level="M" />
         </div>
-        <p className="mt-4 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+        <p className="mt-4 text-[10px] font-bold uppercase tracking-widest text-slate-600">
           Your one-time PIN
         </p>
         <p className="font-mono text-4xl font-black tracking-[0.3em] text-[#0F1E3D]">
@@ -99,7 +99,7 @@ function PassView({ order }: { order: Order }) {
       <div className="flex gap-2.5">
         <Link
           href={`/kiosk/${order.lockerId}`}
-          className="flex-1 min-h-[44px] flex items-center justify-center px-3 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold text-center transition active:scale-[0.99]"
+          className="flex-1 min-h-[44px] flex items-center justify-center px-3 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold text-center transition active:scale-[0.99]"
         >
           Go to kiosk terminal →
         </Link>
@@ -242,7 +242,7 @@ function ExplorerView() {
     <section className="mx-auto w-full max-w-3xl space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-wider text-amber-600">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-amber-700">
             Find a Bounzo locker
           </p>
           <h1 className="mt-1 text-3xl font-extrabold text-[#0F1E3D]">Lockers near you</h1>
@@ -400,7 +400,7 @@ function LockerPicker() {
             the parcel and closes the door. The courier gets a separate deposit code at dispatch.
           </p>
           <div className="mt-4 flex gap-2.5">
-            <Link href="/customer" className="flex-1 min-h-[48px] flex items-center justify-center py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition active:scale-[0.99]">
+            <Link href="/customer" className="flex-1 min-h-[48px] flex items-center justify-center py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold transition active:scale-[0.99]">
               Track in My Orders →
             </Link>
             <button
@@ -434,7 +434,7 @@ function LockerPicker() {
   return (
     <section className="mx-auto w-full max-w-3xl space-y-4">
       <div>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-amber-600">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-amber-700">
           {isReturn ? "Return rescue · Choose your drop locker" : "Deliver to locker"}
         </p>
         <h1 className="mt-1 text-3xl font-extrabold text-[#0F1E3D]">
@@ -442,7 +442,7 @@ function LockerPicker() {
         </h1>
         <p className="mt-1.5 text-sm text-slate-600">
           {order.marketplace} · {order.item} · ₹{order.price.toLocaleString("en-IN")} ·{" "}
-          <span className={`font-bold ${isReturn ? "text-rose-600" : "text-indigo-600"}`}>
+          <span className={`font-bold ${isReturn ? "text-rose-700" : "text-indigo-700"}`}>
             {isReturn ? "RETURN" : "DELIVERY"}
           </span>
         </p>
@@ -567,7 +567,7 @@ function LockerPicker() {
             type="button"
             onClick={handleReserve}
             disabled={selectedFits === 0}
-            className="w-full min-h-[44px] py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 text-white text-sm font-extrabold transition active:scale-[0.99]"
+            className="w-full min-h-[44px] py-3.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:bg-slate-300 disabled:text-slate-600 text-white text-sm font-extrabold transition active:scale-[0.99]"
           >
             {isReturn
               ? `Hold Size ${effectiveSize} for 4h & get my drop-off PIN`

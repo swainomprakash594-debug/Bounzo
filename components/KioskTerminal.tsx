@@ -296,8 +296,8 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
                 {session.photoProof ? (
                   <ParcelProofThumb proof={session.photoProof} />
                 ) : (
-                  <button type="button" onClick={capturePhoto} className="w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
-                    <CameraIcon className="w-4 h-4 text-emerald-300 shrink-0" /> Snap sealed parcel + tag photo
+                  <button type="button" onClick={capturePhoto} className="w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+                    <CameraIcon className="w-4 h-4 text-emerald-200 shrink-0" /> Snap sealed parcel + tag photo
                   </button>
                 )}
               </div>
@@ -351,7 +351,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
 
           {error && <p role="alert" className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">{error}</p>}
 
-          <button type="button" onClick={handleCloseDoor} className="w-full min-h-[44px] py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold flex items-center justify-center gap-1.5 transition active:scale-[0.99]">
+          <button type="button" onClick={handleCloseDoor} className="w-full min-h-[44px] py-3.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold flex items-center justify-center gap-1.5 transition active:scale-[0.99]">
             <LockIcon className="w-4 h-4 shrink-0" /> {session.role === "CUSTOMER_PICKUP" ? "Collect parcel & close door" : "Close door (sensor confirms)"}
           </button>
         </div>
@@ -359,7 +359,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
         <div className="rounded-2xl bg-white border border-slate-200 p-4 text-slate-900 space-y-3 shadow-sm">
           <div className="flex items-center justify-between">
             <p className="text-xs font-extrabold uppercase tracking-wide">Enter 6-digit PIN or scan QR</p>
-            <span className="text-[10px] font-bold text-emerald-600">Single-use token</span>
+            <span className="text-[10px] font-bold text-emerald-700">Single-use token</span>
           </div>
           <div className="flex gap-2">
             <input
@@ -372,7 +372,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
               aria-label="6 digit locker PIN"
               className="flex-1 min-w-0 text-center font-mono text-xl font-black tracking-[0.35em] py-3 px-3 rounded-xl bg-slate-50 border-2 border-slate-300 text-[#0F1E3D] placeholder:text-slate-400 focus:outline-none focus:border-emerald-500"
             />
-            <button type="button" onClick={() => handleUnlock()} className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shrink-0 transition active:scale-[0.97]">
+            <button type="button" onClick={() => handleUnlock()} className="min-h-[44px] px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-extrabold shrink-0 transition active:scale-[0.97]">
               Unlock
             </button>
           </div>
@@ -414,7 +414,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
                     <span className="block text-[11px] font-bold">{pass.badge} • {pass.label}</span>
                     <span className="block text-[10px] font-mono text-emerald-700">Tap to scan (PIN {pass.pin})</span>
                   </span>
-                  <span className="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold shrink-0">SCAN QR</span>
+                  <span className="px-2 py-1 rounded-lg bg-emerald-700 text-white text-[10px] font-extrabold shrink-0">SCAN QR</span>
                 </button>
               ))
             )}
@@ -426,7 +426,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
       <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
         <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Latest at this locker</h2>
         {recentEvents.length === 0 ? (
-          <p className="mt-2 text-xs text-slate-400">No events yet for this locker in the demo.</p>
+          <p className="mt-2 text-xs text-slate-600">No events yet for this locker in the demo.</p>
         ) : (
           <ul className="mt-2.5 space-y-2">
             {recentEvents.map((ev) => (
@@ -440,7 +440,7 @@ export default function KioskTerminal({ lockerId }: { lockerId: string }) {
         )}
       </div>
 
-      <p className="text-center text-[11px] text-slate-400">
+      <p className="text-center text-[11px] text-slate-600">
         Simulated kiosk terminal — in production this screen runs on the locker&apos;s touchscreen, connected to door motors + sensors.
       </p>
     </section>

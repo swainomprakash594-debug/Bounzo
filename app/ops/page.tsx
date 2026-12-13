@@ -45,8 +45,11 @@ export default function OpsPage() {
 
   if (!hydrated) {
     return (
-      <section className="rounded-2xl bg-white border border-slate-200 p-6 text-sm text-slate-500 shadow-sm">
-        Loading ops…
+      <section className="space-y-4">
+        <h1 className="text-3xl font-extrabold text-[#0F1E3D]">Ops &amp; Audit Log</h1>
+        <p className="rounded-2xl bg-white border border-slate-200 p-6 text-sm text-slate-600 shadow-sm">
+          Loading ops…
+        </p>
       </section>
     );
   }
@@ -155,9 +158,9 @@ export default function OpsPage() {
       {subView === "host" ? (
         <div className="space-y-3">
           <div className="rounded-2xl bg-indigo-50 border border-indigo-200 p-4 shadow-sm">
-            <p className="text-[11px] font-extrabold uppercase tracking-wide text-indigo-700">
+            <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-indigo-800">
               Site host revenue &amp; footfall (demo estimates)
-            </p>
+            </h2>
             <p className="mt-1.5 text-[11px] leading-snug text-indigo-900/80">
               Premises partners (tech parks, metro, hostels, cafes) provide space + power and earn per-parcel
               revenue share plus walk-in footfall. Figures below are illustrative demo estimates computed from
@@ -207,20 +210,20 @@ export default function OpsPage() {
           {/* KPI cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
             <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-              <p className="text-[10px] font-extrabold uppercase tracking-wide text-slate-400">Free compartments</p>
-              <p className="mt-1 text-2xl font-black text-emerald-600">{freeCount}<span className="text-sm text-slate-400 font-bold">/{state.compartments.length}</span></p>
+              <p className="text-[10px] font-extrabold uppercase tracking-wide text-slate-600">Free compartments</p>
+              <p className="mt-1 text-2xl font-black text-emerald-700">{freeCount}<span className="text-sm text-slate-600 font-bold">/{state.compartments.length}</span></p>
             </div>
             <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-              <p className="text-[10px] font-extrabold uppercase tracking-wide text-slate-400">Returns waiting</p>
-              <p className="mt-1 text-2xl font-black text-amber-600">{returnsWaiting}</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-wide text-slate-600">Returns waiting</p>
+              <p className="mt-1 text-2xl font-black text-amber-700">{returnsWaiting}</p>
             </div>
             <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-              <p className="text-[10px] font-extrabold uppercase tracking-wide text-slate-400">Rescues in motion</p>
-              <p className="mt-1 text-2xl font-black text-rose-600">{rescues}</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-wide text-slate-600">Rescues in motion</p>
+              <p className="mt-1 text-2xl font-black text-rose-700">{rescues}</p>
             </div>
             <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-              <p className="text-[10px] font-extrabold uppercase tracking-wide text-slate-400">Refunds initiated</p>
-              <p className="mt-1 text-2xl font-black text-emerald-600">{refundsInitiated}</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-wide text-slate-600">Refunds initiated</p>
+              <p className="mt-1 text-2xl font-black text-emerald-700">{refundsInitiated}</p>
             </div>
           </div>
 
@@ -271,7 +274,7 @@ export default function OpsPage() {
             <button
               type="button"
               onClick={handleSimulateExpiry}
-              className="w-full min-h-[48px] py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 border border-amber-500 text-white text-xs font-extrabold flex items-center justify-between gap-2 transition active:scale-[0.99]"
+              className="w-full min-h-[48px] py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-[#0F1E3D] text-xs font-extrabold flex items-center justify-between gap-2 transition active:scale-[0.99]"
             >
               <span>2 · Simulate 48h pickup expiry</span>
               <ClockIcon className="w-4 h-4 shrink-0" />
@@ -289,8 +292,8 @@ export default function OpsPage() {
           {/* Append-only audit log */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Append-only chain-of-custody log</h2>
-              <span className="text-[10px] font-mono text-slate-400">{state.events.length} events</span>
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-600">Append-only chain-of-custody log</h2>
+              <span className="text-[10px] font-mono text-slate-600">{state.events.length} events</span>
             </div>
             <div className="space-y-2">
               {state.events.slice(0, 50).map((ev) => {
@@ -300,13 +303,13 @@ export default function OpsPage() {
                   <article key={ev.id} className="rounded-xl bg-white border border-slate-200 p-3 shadow-sm space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
                       <span className="font-mono font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-800">{ev.type}</span>
-                      <span className="font-mono text-slate-400 shrink-0">
+                      <span className="font-mono text-slate-600 shrink-0">
                         {new Date(ev.timestamp).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                         {comp ? ` • ${comp.code}` : ""}
                       </span>
                     </div>
-                    <p className="text-[11px] leading-snug text-slate-600">{ev.note}</p>
-                    <p className="text-[10px] text-slate-400">
+                    <p className="text-[11px] leading-snug text-slate-700">{ev.note}</p>
+                    <p className="text-[10px] text-slate-600">
                       Order: {ev.orderId ?? "—"} • Actor: {ev.actorRole}{locker ? ` • ${locker.name}` : ""}
                     </p>
                   </article>
